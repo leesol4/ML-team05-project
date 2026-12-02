@@ -1,0 +1,23 @@
+# BWR cell sequence and timing experiment
+
+Registered before the run on 2026-11-29 KST. Keep the same S and XL visit assignments used for the existing BWR results. Use each `.cell` file as a separate input. Keep all five fragments of each visit together for dataset splits and bootstrap resampling. Evaluate all empty fragments. Defer a matched comparison with and without the defense because the undefended source data and URL manifest are unavailable.
+
+## Hypotheses and candidates
+
+1. Modeling cell order directly may capture patterns missed by the existing summary features. Compare direction-only input with direction and interarrival times in a lightweight 1D CNN. Both settings keep cells up to 55.5 seconds, drop the first 10 cells, reset the first remaining timestamp to zero, and keep cells through 50 seconds of relative time.
+2. Dropping the first 10 cells may remove useful input from short fragments. For the representation selected by Closed fold accuracy, compare dropping the first 10 cells with dropping 0 cells. Train both settings on the same visits.
+3. Averaging probabilities may help if the existing LightGBM and CNN correctly classify different MON examples. For each task, compare an equal-weight average only if the best standalone CNN and the existing site model each make correct MON top-1 predictions that the other misses in at least 2 of the 3 folds.
+
+The 75th percentile of the raw cell count for MON fragments in S Train is 987. Set the maximum input length to 1,024 cells based on compute resources. For longer inputs, keep the first 512 cells and the last 512 cells. Compute interarrival times in the preprocessed sequence before selecting those segments so the boundary between them creates no artificial gap. Encode direction as ±1 and padding as 0. Clip and scale the timing feature `log(1 + gap in ms)`. The CNN uses three convolutional layers, a padding mask, and global and segment pooling. Keep source IDs, filenames, and fragment indices out of the features. Leave larger networks and broad tuning outside this experiment's goals and local resource limits.
+
+## Validation and promotion
+
+Reuse the training, calibration, and holdout sets from the previous three S development folds stratified by visit. Verify hashes and row alignment before reusing the LightGBM probabilities for those folds. Train for up to 24 epochs with AdamW, batches of 128, and four CPU threads. Keep the checkpoint with the lowest cross-entropy on the calibration MON examples. Train for at least 10 epochs, then stop after 5 consecutive epochs without improvement. For each locked candidate, set the final epoch count to the median of the best epochs from the three folds. Make all data and cutoff selection decisions within the existing S Train set.
+
+For each task, select one standalone CNN or conditional ensemble candidate using Closed top-1 accuracy or Open site TPR. For Open, prioritize candidates with a development FPR of 3.5% or lower. If none meet the cap, prioritize the lowest FPR. Break ties in favor of the simpler, earlier-registered candidate. Keep the Open Binary component and product score fixed. Lock the candidate for each task, retrain it on the full S Train set, and fix decisions for target FPRs of 1%, 2%, 3%, and 5% on the existing S Validation set. Evaluate on S Test after locking those decisions and compare with the previous BWR results for the same samples.
+
+Promotion to XL requires a gain on S of at least 3 percentage points in Closed and 2 percentage points in Open site TPR. The lower bound of the visit-level stratified paired 95% confidence interval must be above zero. Open also requires an observed test FPR of 3.5% or lower and an improvement in the descriptive comparison at a common FPR of 3%. Use the test threshold for the descriptive comparison only. Train only the tasks that pass on XL Train using the same settings. Recalculate the Open threshold on XL Validation. Report the full test set and the subset of visits absent from S. The existing test split has already been evaluated. Report the gaps to the undefended reference scores alongside the differences in experimental conditions.
+
+## Resources and resuming a run
+
+Reuse the existing parser, split assignments, and probability evaluation code. Run PyTorch on the CPU. Limit resource use through per-file feature extraction, disk caches, sequential training, epoch checkpoints, and reuse of existing probabilities. Record actual peak RSS, elapsed time, models, logs, predictions, and verification status for each stage. Before comparing performance, run a smoke test on a small group from the training set to check optimization, probabilities, and memory use.

@@ -1,0 +1,18 @@
+{
+  "dataset": "S",
+  "split_id": "BWR-group",
+  "seed": 20261022,
+  "n_jobs": 4,
+  "resources": {"target_peak_rss_mib": 4096},
+  "base_params": {"learning_rate": 0.05, "verbosity": -1},
+  "task_settings": {
+    "binary": {"num_leaves": 31, "min_child_samples": 30, "rounds": {"b3": 140, "full": 505, "mv10": 505}, "extended": {}},
+    "closed": {"num_leaves": 31, "min_child_samples": 30, "rounds": {"b3": 140, "full": 651, "mv10": 650}, "extended": {"extra_trees": true}},
+    "open": {"num_leaves": 15, "min_child_samples": 50, "rounds": {"b3": 180, "full": 904, "mv10": 904}, "extended": {"extra_trees": true, "max_delta_step": 5}}
+  },
+  "runs": [
+    ["E001", "binary", "b3"], ["E002", "closed", "b3"], ["E003", "open", "b3"],
+    ["E004", "binary", "full"], ["E005", "closed", "full"], ["E006", "open", "full"],
+    ["E007", "binary", "mv10"], ["E008", "closed", "mv10"], ["E009", "open", "mv10"]
+  ]
+}

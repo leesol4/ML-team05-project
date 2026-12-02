@@ -1,0 +1,42 @@
+{
+  "forms": {
+    "binary": {
+      "drop": 0,
+      "extra": [
+        "short"
+      ]
+    },
+    "closed": {
+      "drop": 10,
+      "extra": [
+        "b3",
+        "short"
+      ]
+    },
+    "open": {
+      "drop": 10,
+      "extra": [
+        "short"
+      ]
+    }
+  },
+  "architecture": "cascade",
+  "omitted": [
+    {
+      "task": "binary",
+      "candidate": "d0_b3_short",
+      "status": "NOT_RUN",
+      "reason": "The prerequisite that each added feature set improve performance on its own was unmet."
+    },
+    {
+      "task": "open",
+      "candidate": "d10_b3_short",
+      "status": "NOT_RUN",
+      "reason": "The prerequisite that each added feature set improve performance on its own was unmet."
+    }
+  ],
+  "fold_sha256": "eb4a0038f1059bef8d72d180b9c284569d00ef2d18444059e35f3aa8334d5290",
+  "protocol_sha256": "2f75f2f86b3fbb75477e03bbcfbad2c0d853410f8b6a9e467c41dc52768b38b8",
+  "cv_sha256": "ba626c350b39043678cf2ee97df9443a3d03edc1adbb6d22149259f0a2e7ece4",
+  "locked_at": "2026-11-29T03:02:27+09:00"
+}

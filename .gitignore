@@ -1,0 +1,14 @@
+/.venv/
+/.mpl/
+.DS_Store
+__pycache__/
+*.py[cod]
+/*.log
+/*.zip
+/experiment_expansion_v3/inputs/
+/experiment_*/data/
+/experiment_*/runs/
+/experiment_*/records/*.log
+/experiment_*/records/*.jsonl
+/experiment_*/records/experiment_registry.csv
+/experiment_*/records/research_log.md

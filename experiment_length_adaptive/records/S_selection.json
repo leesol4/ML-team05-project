@@ -1,0 +1,89 @@
+{
+  "identity": {
+    "protocol_sha256": "d9592c3f593d9e66d6bfddf410be58c39bbe47d17eb1d9ec13239d7cc3a387fc",
+    "previous_lock_sha256": "e73d3295a4fac73a4a8f0d1fde5c9030a7548879264c1294a5e7a8e9ee2f06de",
+    "code_sha256": {
+      "selection.py": "738eb1665222062a6bfc59bb38a906eaa08eb2f9b034bd435ad450798bd9f112",
+      "scoring.py": "6cecf594911bbf453f099194c37b1ba319309f9ec573f0d3d7665d7031ef0e06"
+    }
+  },
+  "locked_at": "2026-11-29T09:31:53+09:00",
+  "folds": [
+    {
+      "fold": 0,
+      "binary": "16a298a5d0f3fcd37e2bdcfbb635d3e356fa915eb7352b93ba5f24ca6e5938fc",
+      "base": "a4ef2d902bd527fbb1f6f271d8d1aac48008a1ee82aa7ba66e5dbf956faa3ec7",
+      "normalized": "bcc9ea286fbb7607d108239f6af557af3c4d82a5dbd1eb6bf1d90252509842ec",
+      "proportional": "c96fff1ed4f35644c862fc5ba98522d32ac6f7dbcbdb9818821470e96f7c3e90"
+    },
+    {
+      "fold": 1,
+      "binary": "912e17df376b81928dc8ff26b98c2992552c3fdf606e970db715ce92467c5f87",
+      "base": "73dbd5829ef228ff08000857af924b67445f30b6c8c4e29fefe2a74caaa2887e",
+      "normalized": "c4d5bef00d97ce9b16d33a1bd73517bed408058d1dbc6fe83b5b891c32fabcef",
+      "proportional": "1f98f52b051813a6dc87e7bb1c79a0887c9d8f2e9887e466760c940dcc99a871"
+    },
+    {
+      "fold": 2,
+      "binary": "f27a18f29d463e0b6f9cf426d3b75099fbf70f37e145980020021bde77c9b269",
+      "base": "f81f547bc8e1cdf0a22507edaeba97e5281b5326e62dcc530cef67c67298ef41",
+      "normalized": "de7dadd9ce5ad5bb76923a48b28076124269cbaae2422912093f39a86562e71e",
+      "proportional": "763d519d6db2cd0b0ef56f98e10478e0f320a27ed20feaf020a9cda65e5d0b46"
+    }
+  ],
+  "cv_reference": [
+    {
+      "task": "closed",
+      "site": "base",
+      "score": "argmax",
+      "metric": 0.2112,
+      "top5": 0.5207333333333334
+    },
+    {
+      "task": "open",
+      "site": "base",
+      "score": "product",
+      "metric": 0.0622,
+      "cutoff_by_fold": [
+        0.4995806813240051,
+        0.5100569725036621,
+        0.48353683948516846
+      ],
+      "site_tpr": 0.0622,
+      "fpr": 0.030133333333333335,
+      "rank_top1": 0.2112,
+      "correct_but_rejected": 2235,
+      "wrong_site_accepted": 975
+    },
+    {
+      "task": "open",
+      "site": "base",
+      "score": "margin",
+      "metric": 0.05993333333333333,
+      "cutoff_by_fold": [
+        0.4723609983921051,
+        0.48000895977020264,
+        0.46024322509765625
+      ],
+      "site_tpr": 0.05993333333333333,
+      "fpr": 0.031933333333333334,
+      "rank_top1": 0.2112,
+      "correct_but_rejected": 2269,
+      "wrong_site_accepted": 890
+    }
+  ],
+  "candidates": {
+    "closed": {
+      "site": "ensemble",
+      "score": "argmax"
+    },
+    "open": {
+      "site": "proportional",
+      "score": "product"
+    }
+  },
+  "hashes": {
+    "S_cv_predictions.npz": "ee9985f0f05f0291eae90f291604cb8602596089572bdc3168f3fed44bd18d79",
+    "S_cv_comparison.csv": "a97196f62f0a27cb24d51872265ca4f5a9fe04b6265a669da2741c92cb2ece14"
+  }
+}

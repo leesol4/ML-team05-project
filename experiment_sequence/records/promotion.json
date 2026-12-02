@@ -1,0 +1,22 @@
+{
+  "XL": {
+    "closed": {
+      "network": "timing_drop0",
+      "channels": 2,
+      "drop": 0,
+      "blend": true,
+      "epochs": 15,
+      "complementary_folds": 3
+    },
+    "open": {
+      "network": "timing_drop0",
+      "channels": 2,
+      "drop": 0,
+      "blend": true,
+      "epochs": 15,
+      "complementary_folds": 3
+    }
+  },
+  "s_test_sha256": "6c0b372f308f0f1956b05978d70c692a56cfeee8bbae82630b7db9f00b41cdf1",
+  "not_run": {}
+}
