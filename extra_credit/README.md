@@ -54,37 +54,167 @@ The Open96 site identification rate is the share of monitored fragments for whic
 
 ## 5. Reproduce
 
-### 5.1 Setup
+This section is a complete walkthrough. You do not need any other document. Commands are for a terminal on macOS or Linux; on Windows, use WSL (Ubuntu) and follow the Linux instructions. Google Colab is covered in 5.6.
 
-Use Python 3.11 or later on macOS or Linux (use WSL on Windows), with at least 8 GB of free disk space. The input data are not in the repository; [`data/README.md`](data/README.md) explains where to put `mon.zip` and `unmon.zip`. Run every command from **inside `extra_credit/`**.
+### 5.0 What you need
 
-```sh
-cd extra_credit
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+| Item | Details |
+|---|---|
+| Computer | macOS or Linux with at least 8 GB of free disk space. Only the CPU is used (4 threads), so a laptop works |
+| Time | Several hours. The models train one at a time with 4 threads, as fixed in the protocol, so more cores do not make it faster |
+| Data | `mon.zip` and `unmon.zip` (BigEnough XL with TrafficSliver BWR), from the course's `extra credit` folder. Not in this repository (5.3) |
+| Python | 3.11 or later; 3.13 matches the original run (5.2) |
+
+### 5.1 Get the code
+
+```bash
+git clone https://github.com/leesol4/ML-team05-project.git
+cd ML-team05-project/extra_credit
 ```
 
-On macOS, run `brew install libomp` if LightGBM cannot find OpenMP. `requirements.txt` allows a range of versions so that it installs on Colab and most machines. To match the original experiment as closely as possible, install the exact versions it used instead:
+Run every command in this section from inside `extra_credit/`.
 
-```sh
+### 5.2 Create the Python environment (once)
+
+**Step 1. Get Python 3.13.** The reference scores were recorded with Python 3.13, and the exact package versions in `requirements-recorded.txt` need it. Check what you have:
+
+```bash
+python3 --version
+```
+
+If it is not 3.13, install 3.13 with [uv](https://docs.astral.sh/uv/). It installs into your home folder and does not need administrator rights or change your system Python.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.local/bin/env           # or open a new terminal
+uv python install 3.13
+```
+
+**Step 2. Create the environment** in `extra_credit/.venv`. Use the line that matches Step 1.
+
+```bash
+python3 -m venv .venv                          # if python3 is already 3.13
+"$(uv python find 3.13)" -m venv .venv         # if you installed 3.13 with uv
+```
+
+**Step 3. (Linux only) Install the CPU build of PyTorch first.** Without this, pip downloads the much larger GPU build (several GB), which this project does not use.
+
+```bash
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+```
+
+**Step 4. Install the other packages** at the versions of the original run:
+
+```bash
 .venv/bin/python -m pip install -r requirements-recorded.txt
 ```
 
-### 5.2 Run
+If this fails (for example on a Python version other than 3.13), install the flexible version ranges instead. Results can then differ slightly from the reference (5.5).
 
-```sh
-sh run.sh all        # check the data → train on XL Train → set thresholds on XL Validation → evaluate on XL Test → verify
-sh run.sh verify     # check the saved predictions again
-sh run.sh info       # print the Python and package versions
+```bash
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-- **Resuming.** Rerun the same command from the same directory. Finished stages are skipped after their hashes are checked.
-- **Run time.** LightGBM and the CNN use four CPU threads and train one model at a time, as registered in the protocol, so more cores do not shorten the run. Expect several hours.
-- After the run, `experiment_sequence/runs/XL/reproduction_check.json` lists the differences between the Test metrics and the reference scores.
+**Step 5. (macOS only)** If LightGBM later reports that it cannot find OpenMP (`libomp`), run `brew install libomp` ([Homebrew](https://brew.sh)).
 
-### 5.3 Google Colab
+**Step 6. Check it.**
 
-Select a CPU runtime and upload `mon.zip` and `unmon.zip` to `MyDrive/bwr/` in Google Drive. Then run this cell. If the repository is private, upload the `extra_credit` folder to Colab instead of cloning it.
+```bash
+sh run.sh info
+```
+
+This prints the Python version and the package versions. `run.sh` uses `.venv` automatically; you do not need to activate it.
+
+### 5.3 Add the data
+
+The two archives come from the course's Google Drive folder `extra credit`. That folder holds several dataset sizes; this project uses only the XL pair, **`mon.zip` and `unmon.zip`** (not `mon_25`, `mon_50.zip`, `mon_75.zip` or the `unmon_<number>.zip` files).
+
+**Step 1. Download the two files.** Either download `mon.zip` and `unmon.zip` directly from the folder, or download the whole folder. Google Drive then gives you a ZIP named like `extra credit-<date>-1-001.zip` (large folders come in several parts: `-1-001`, `-2-002`, …).
+
+**Step 2. Put them in `experiment_expansion_v3/inputs/`. Do not unzip `mon.zip` and `unmon.zip` themselves**; the code reads them as ZIP files.
+
+```bash
+mkdir -p experiment_expansion_v3/inputs
+# if you downloaded the two files directly:
+mv ~/Downloads/mon.zip ~/Downloads/unmon.zip experiment_expansion_v3/inputs/
+# if you downloaded the whole folder (repeat for each part until both files are found):
+unzip -j "/path/to/extra credit-<date>-1-001.zip" "extra credit/mon.zip" "extra credit/unmon.zip" -d experiment_expansion_v3/inputs/
+```
+
+The result should be:
+
+```
+extra_credit/experiment_expansion_v3/inputs/
+├── mon.zip
+└── unmon.zip
+```
+
+**Step 3. Check the files.** The code refuses to run if they differ from the originals, so check now:
+
+```bash
+shasum -a 256 experiment_expansion_v3/inputs/*.zip      # Linux: sha256sum experiment_expansion_v3/inputs/*.zip
+```
+
+| File | SHA-256 |
+|---|---|
+| `mon.zip` | `4580b4f5e1ff3bcbe03e1e6089e786b4631e7e7445417596cb5f7465c72a0338` |
+| `unmon.zip` | `89946614f9c1662a5a9ce3adbb8c73be331550e272e58cf0be6e3c5aa3865171` |
+
+The split (`reference/partition_xl.csv`) is already in the repository.
+
+### 5.4 Run
+
+**Step 1. Start the run.** On a remote server, start it inside `tmux` so that it keeps going if your connection drops (on a laptop, keep the terminal open and the computer awake). Start it **once**; a second run at the same time stops immediately with a lock error.
+
+```bash
+tmux new -s ec                       # remote server only
+sh run.sh all 2>&1 | tee run_all.log
+```
+
+To leave the run in the background in tmux, press `Ctrl+b`, then `d`; to return, `tmux attach -t ec`. Do not type into the window where the run is going; `Ctrl+c` there stops it.
+
+`sh run.sh all` runs four stages in order:
+
+| Stage | What it does | Message when it starts or ends |
+|---|---|---|
+| `prepare` | Checks the archives and the split, reads all 190,000 fragments | ends with `XL archives, 190,000 fragments and 38,000 frozen visits verified.` |
+| `train` | Builds features and trains the Binary LightGBM, two site LightGBM models and the 1D CNN | starts with `XL train` |
+| `evaluate` | Sets the Open96 threshold on XL Validation and locks it, then scores XL Test | `Scoring XL Validation and locking Open thresholds.`, then `Scoring XL Test with frozen Validation thresholds.` |
+| `verify` | Checks the saved predictions and compares the Test metrics with the reference | one line per metric, with `reference=` and `delta=` |
+
+**Step 2. Watch the progress** from a second terminal:
+
+```bash
+ps -eo args | grep -c "[r]eproduce.py"      # 1 = running, 0 = finished or stopped
+tail -n 5 run_all.log
+```
+
+**Step 3. Check the result.** The run is finished when `run_all.log` ends with the `verify` lines and the line `XL Open cutoff @ 3% Validation FPR: …`. Each `verify` line shows the new value, the reference value and the difference in percentage points, for example:
+
+```
+closed accuracy       0.219158  reference=0.219158  delta=+0.00000 pp
+```
+
+The same comparison is saved in `experiment_sequence/runs/XL/reproduction_check.json` (`largest_test_delta_pp` is the largest difference). The final predictions and metrics are in `experiment_sequence/runs/XL/{closed,open,binary}/`.
+
+**Step 4 (optional). Check again later** without retraining:
+
+```bash
+sh run.sh verify                      # recheck the saved predictions and print the comparison
+sh run.sh verify --max-delta-pp 0.5   # also fail if any Test metric differs from the reference by more than 0.5 pp
+```
+
+**Stopping and resuming.** If the run stops for any reason, run `sh run.sh all` again from the same folder. Finished stages are skipped after their saved files are checked against their hashes. You can also run one stage at a time: `sh run.sh prepare`, `sh run.sh train`, `sh run.sh evaluate`, `sh run.sh verify`.
+
+### 5.5 Reproducibility
+
+- Seeds, thread counts, model settings and the split are fixed. The XL Validation thresholds are locked before Test is scored, and Test refuses to run if the models or scoring code differ from the Validation lock.
+- The reference scores were recorded on macOS ARM64 with Python 3.13 and the versions in [`requirements-recorded.txt`](requirements-recorded.txt). An exact match (`sh run.sh verify --max-delta-pp 0`) is expected only on that platform. On another CPU or operating system, LightGBM and PyTorch can give slightly different numbers; compare with a small tolerance (`--max-delta-pp`).
+
+### 5.6 Google Colab
+
+Select a CPU runtime. Upload `mon.zip` and `unmon.zip` to a folder `bwr` in your Google Drive (`MyDrive/bwr/`), then run this cell. If the repository is private, upload the `extra_credit` folder to Colab instead of cloning it.
 
 ```python
 from google.colab import drive
@@ -93,16 +223,24 @@ drive.mount('/content/drive')
 %cd /content/ML-team05-project/extra_credit
 !mkdir -p experiment_expansion_v3/inputs
 !cp /content/drive/MyDrive/bwr/mon.zip /content/drive/MyDrive/bwr/unmon.zip experiment_expansion_v3/inputs/
+!sha256sum experiment_expansion_v3/inputs/*.zip
 %pip install -r requirements.txt
 !sh run.sh all
 ```
 
-Save the working directory to Drive before ending a Colab session if you want to resume later.
+Colab's Python version usually differs from 3.13, so this uses `requirements.txt`, and small differences from the reference are expected. A free Colab session can end before a run of several hours finishes. To resume later, copy the `extra_credit` folder to Drive before the session ends, copy it back in the next session and run `!sh run.sh all` again.
 
-### 5.4 Reproducibility
+### 5.7 Troubleshooting
 
-- Seeds, thread counts, model settings and the split are fixed. The XL Validation thresholds are locked before Test is scored, and Test refuses to run if the models or scoring code differ from the Validation lock.
-- The reference scores were recorded on macOS ARM64 with Python 3.13 ([`requirements-recorded.txt`](requirements-recorded.txt)). An exact match (`sh run.sh verify --max-delta-pp 0`) is expected only on the same platform. On another CPU or operating system, LightGBM and PyTorch can give slightly different numbers. Use `--max-delta-pp` with a small tolerance there.
+| Problem | Cause and fix |
+|---|---|
+| `Place mon.zip in experiment_expansion_v3/inputs/` | The archive is missing or in the wrong folder. See 5.3 Step 2. |
+| `Input SHA-256 differs: mon.zip` | The file is incomplete, unzipped and re-zipped, or from another dataset size. Download it again and check 5.3 Step 3. |
+| `BlockingIOError` or `Resource temporarily unavailable` at the start | Another run is already going in this folder. Check with `ps -eo args \| grep "[r]eproduce.py"`. |
+| pip cannot install `requirements-recorded.txt` | Your Python is not 3.13. Use Python 3.13 (5.2 Step 1), or install `requirements.txt` instead. |
+| Linux: pip downloads several GB of `nvidia-*` packages | You skipped 5.2 Step 3. Run `rm -rf .venv` and start 5.2 again from Step 2. |
+| macOS: LightGBM cannot load `libomp` | Run `brew install libomp`. |
+| `Models or evaluation code differ from the Validation lock` | Code or a model changed after the Validation thresholds were locked. Use an unmodified copy of the repository. To start over, move the `runs/` and `data/` folders inside each `experiment_*` folder somewhere else and run `sh run.sh all` again. Do not delete the `records/` folders; they hold the frozen choices. |
 
 ## 6. Repository layout
 

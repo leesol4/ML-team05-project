@@ -66,45 +66,198 @@ For Open96, TPR(site) is the share of monitored traces that are detected **and**
 
 ## 5. Reproduce
 
-### 5.1 Setup
+This section is a complete walkthrough. You do not need any other document. Commands are for a terminal on macOS or Linux; on Windows, use WSL (Ubuntu) and follow the Linux instructions.
 
-The derived data files are in `data/`. For full retraining, also add the raw traces as described in `data/README.md`. The code runs on macOS and Linux with Python 3.9–3.12 (use WSL on Windows). Python 3.11 or 3.12 lets one environment run both this project and `extra_credit/`. On macOS, LightGBM needs `brew install libomp`.
+### 5.0 Choose a path
 
-```bash
-bash server/setup_env.sh      # pinned environment in <repo>/.venv (lightgbm 4.6.0, scikit-learn 1.6.1, numpy 2.0.2, pandas 2.3.3)
-```
+| Path | What it does | Time | What you need |
+|---|---|---|---|
+| **A. Quick evaluation** (5.3) | Recomputes every table and curve from the trained probabilities | 5–10 minutes | This repository, `probabilities_bundle.zip` |
+| **B. Full retraining** (5.4) | Retrains all 100 models from the raw traces, then does everything in A | under 1 hour on a 128-core server; 8–10 hours on a 14-core laptop | This repository, the two raw trace files |
 
-### 5.2 Quick evaluation (for grading, a few minutes)
+Both paths need the setup in 5.1 and 5.2. The progress messages the code prints are in Korean; the words to look for are listed in 5.6.
 
-The probability bundle (`probabilities_bundle.zip`) holds the per-view probabilities trained on the lab server. With it, every table and curve is recomputed without training. The data it needs are already in `data/`, so the repository and the bundle are all you need.
-
-```bash
-bash run.sh --bundle probabilities_bundle.zip   # verify hashes → check splits → analyses and curves → compare with reported values
-```
-
-- The bundle records the SHA-256 of every file and the training environment (host, `NJOBS`, package versions). The hashes are checked on extraction.
-- Outputs: `results/compare_Q10_test_v2.csv` (reported and recomputed values side by side), `results/Q*.csv`, `results/Q03_meta_learner.json` and `results/curves/*.png`.
-
-### 5.3 Full retraining
+### 5.1 Get the code
 
 ```bash
-cp server/env.sh.example server/env.sh   # set the data path (WF_DATA), NJOBS and WF_PARALLEL
-bash run.sh --dry-run                    # print the commands and check the data path
-bash run.sh                              # check splits → features → retrain 100 models → analyses and curves → compare
-bash run.sh --scope test                 # only what the Test tables and curves need (skips CV, 70 models)
-bash run.sh --stage bundle               # pack the trained probabilities into results/probabilities_bundle.zip (for 5.2)
+git clone https://github.com/leesol4/ML-team05-project.git
+cd ML-team05-project/main_project
 ```
 
-- **Parallel runs.** `--parallel N` (or `WF_PARALLEL`) runs N jobs at once. On a 128-core server use `NJOBS=16` and `--parallel 8`. Each job writes its log to `results/logs/jobs_*/`.
-- **Run time.** Sequentially, about 8–10 hours on 14 cores. Parallel runs shorten the training stage accordingly, and the nine single-core feature jobs also run in parallel.
-- **Resuming.** Rerun the same command and finished jobs are skipped. Files are written under a temporary name and then renamed, so no half-written file is left behind.
-- Slurm users can submit `sbatch server/slurm_job.sh`.
+Run every command in this section from inside `main_project/`. The three data files that the code needs for path A (`split_manifest.csv`, `trace_metadata.csv`, `feature_matrix.npz`) are already in `data/`.
 
-### 5.4 Reproducibility
+### 5.2 Create the Python environment (once)
 
-- Each model is an independent job with a fixed seed and fixed settings, so `--parallel` (how many jobs run at once) does not affect the results.
-- What does affect the results is `NJOBS`, the number of LightGBM threads per model. It is recorded in `results/run_info.json`, and resuming with a different `NJOBS` stops the run (use `--fresh` to back up the old results and start over). If unset, it defaults to the smaller of the core count and 16.
-- LightGBM `extra_trees` builds slightly different trees on different CPUs and thread counts, so retraining on another machine can move Test accuracy by about 0.5 pp. The same machine with the same `NJOBS` gives the same values, and the bundle in 5.2 gives the same values on any machine. The evidence for the improvement is the 1122 vs 1129 difference on the same probabilities.
+**Step 1. Check your Python version.**
+
+```bash
+python3 --version
+```
+
+You need **Python 3.9, 3.10, 3.11 or 3.12**. The pinned numpy and scipy versions cannot be installed on 3.13 or later.
+
+**Step 2. If your version is 3.13 or later (or Python is missing),** install Python 3.11 with [uv](https://docs.astral.sh/uv/). It installs into your home folder and does not need administrator rights or change your system Python.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.local/bin/env           # or open a new terminal
+uv python install 3.11
+uv python find 3.11               # prints the path of the new Python
+```
+
+**Step 3. (macOS only) Install OpenMP,** which LightGBM needs. This requires [Homebrew](https://brew.sh).
+
+```bash
+brew install libomp
+```
+
+**Step 4. Create the environment.** This makes `main_project/.venv` with the exact package versions we used.
+
+```bash
+bash server/setup_env.sh                              # if python3 is 3.9–3.12
+bash server/setup_env.sh "$(uv python find 3.11)"     # if you installed 3.11 with uv in Step 2
+```
+
+**Step 5. Check it.** The last line of Step 4 should be:
+
+```
+ok 4.6.0 1.6.1 2.0.2 2.3.3
+```
+
+These are the versions of LightGBM, scikit-learn, numpy and pandas. If you see an error instead, see 5.6. Everything below uses this environment automatically; you do not need to activate it.
+
+### 5.3 Path A: quick evaluation (for grading)
+
+**Step 1. Get the bundle.** The probability bundle (`probabilities_bundle.zip`, 114 MB) holds the per-view probabilities from our retraining run on the lab server (5.5). It is too large for the repository: [open an issue](https://github.com/leesol4/ML-team05-project/issues) in this repository and we will reply with a download link.
+
+**Step 2. Put it in `main_project/` and check that the download is complete.**
+
+```bash
+shasum -a 256 probabilities_bundle.zip      # Linux: sha256sum probabilities_bundle.zip
+```
+
+The output must start with `b130ea2d5f0efa267f78fb87e0f0afd9c067922f083b39557f1eed6f862d632a`.
+
+**Step 3. Run the evaluation.**
+
+```bash
+bash run.sh --bundle probabilities_bundle.zip
+```
+
+This unpacks the bundle and checks the SHA-256 of all 100 files, checks the splits, runs every analysis, draws the curves and compares the results with the reported values.
+
+**Step 4. Check the result.**
+
+- The last line of the output is `ALL DONE`.
+- Open `results/compare_Q10_test_v2.csv`. Each row lists a metric, the reported value (`reported_1129`) and the value just computed (`retrained`). With the bundle, the `diff_pp` column should show the same values as in the retraining check in 5.5 (all within 0.14 percentage points).
+- Other outputs: the per-analysis tables `results/Q*.csv`, `results/Q03_meta_learner.json` and the ROC and PR curves in `results/curves/*.png`. A log of the run is in `results/logs/`.
+
+### 5.4 Path B: full retraining
+
+**Step 1. Add the raw traces.** They come from the course dataset (the Google Drive folder `Machine Learning Dataset`) and are not in this repository. Copy these two files into `main_project/data/`:
+
+| File | Size | SHA-256 |
+|---|---|---|
+| `mon_standard.pkl` | 716,586,183 bytes | `bc7dd99fe3e13cdedb504251a3b43be52776ee51cda2ea91ba7dc1e80d4fd18e` |
+| `unmon_standard10.pkl` | 428,241,769 bytes | `e763814fe22dfa6264b5106fe1b7d43b68df694767cd09623edbe300505671ce` |
+
+The folder also contains `unmon_standard10_3000.pkl` and a notebook; you do not need them. Check the copies:
+
+```bash
+shasum -a 256 data/*.pkl        # Linux: sha256sum data/*.pkl
+```
+
+To keep the data somewhere else, set `WF_DATA` in Step 2 instead. `data/README.md` describes every data file.
+
+**Step 2. Set the thread counts.** Copy the example settings file and edit it if needed.
+
+```bash
+cp server/env.sh.example server/env.sh
+```
+
+`server/env.sh` has these settings:
+
+| Setting | Meaning | Our value |
+|---|---|---|
+| `WF_DATA` | folder with the data files. Commented out = `main_project/data` | default |
+| `WF_CACHE`, `WF_RESULTS` | where features (about 1.1 GB) and results are written. Commented out = `main_project/cache`, `main_project/results` | default |
+| `NJOBS` | CPU threads used by **one** model. **This can change the results**, so pick it once and never change it during a run | 16 |
+| `WF_PARALLEL` | how many models train at the same time. Does **not** change the results | 4 on our 128-core server |
+
+Keep `NJOBS × WF_PARALLEL` at or below your number of CPU cores (`nproc` on Linux, `sysctl -n hw.ncpu` on macOS). On a laptop, use `NJOBS` = number of cores (at most 16) and `WF_PARALLEL=1`. Without a `server/env.sh`, the code uses the default folders inside `main_project/`, `NJOBS` = cores (at most 16) and one model at a time.
+
+**Step 3. Dry run.** This checks the data path and prints every command without running anything.
+
+```bash
+bash run.sh --dry-run
+```
+
+It should end with `ALL DONE` and list 100 training jobs. If it stops with "입력 데이터가 없습니다" (input data not found), Step 1 or `WF_DATA` is wrong.
+
+**Step 4. Start the run inside tmux.** The run takes from under an hour to several hours. On a remote server, run it inside `tmux` so that it keeps going if your connection drops. Start it **once**: two runs at the same time compete for the same files.
+
+```bash
+tmux new -s wf          # skip on a laptop you keep open
+bash run.sh
+```
+
+To leave the run in the background, press `Ctrl+b`, then `d`. To return to it: `tmux attach -t wf`. Do not type into the window where the run is going; `Ctrl+c` there stops it.
+
+**Step 5. Watch the progress** from a second terminal:
+
+```bash
+ps -eo args | grep -c "[r]eproduce.py"       # 1 = running (0 = finished or stopped; 2 or more = started twice, see 5.6)
+grep "완료\|실패" $(ls -t results/logs/run_*.log | head -1) | tail -n 5
+```
+
+The second command shows the latest finished jobs, for example `train 37/100 완료 P04_S0_open96_full 151s (경과 24분)` (job 37 of 100 finished in 151 s, 24 minutes since training started). The run goes through these stages:
+
+1. `check`: split checks, a few seconds. Ends with `ALL OK`.
+2. `setup`: raw trace cache and features for all views, a few minutes. A message that `clean_features.npz` is missing is expected (see 5.5).
+3. `train`: 100 models. Each job's log is in `results/logs/jobs_<time>/`.
+4. `eval`: analyses, curves and the comparison, about 10 minutes.
+
+**Step 6. Check the result.** The run is finished when the last line of the log is `ALL DONE`:
+
+```bash
+tail -n 3 $(ls -t results/logs/run_*.log | head -1)
+```
+
+Then read `results/compare_Q10_test_v2.csv` as in 5.3 Step 4. Differences of a few tenths of a percentage point are normal when retraining (5.5).
+
+**Step 7 (optional). Make your own bundle.** This packs the trained probabilities so that path A can be run on another computer:
+
+```bash
+bash run.sh --stage bundle      # writes results/probabilities_bundle.zip
+```
+
+**Stopping and resuming.** If the run stops for any reason, run the same command (`bash run.sh`) again. Finished jobs are skipped, and files are written under a temporary name and renamed at the end, so no half-written file is used. To start over from scratch, run `bash run.sh --fresh`; it moves the old results to `results/_backup_<time>/` and does not delete them.
+
+**Other options.** `bash run.sh --scope test` trains only the 70 models that the Test tables and curves need (it skips cross-validation). `bash run.sh --stage eval` reruns only the analyses. On a Slurm cluster, use `sbatch server/slurm_job.sh`.
+
+### 5.5 Reproducibility
+
+- Each model is an independent job with a fixed seed and fixed settings, so `WF_PARALLEL` (how many jobs run at once) does not affect the results.
+- `NJOBS`, the number of LightGBM threads per model, can. It is recorded in `results/run_info.json`, and resuming with a different `NJOBS` stops the run.
+- LightGBM `extra_trees` can build slightly different trees on different CPUs and thread counts, and `n01_team_features.py` recomputes the 347 base features because the team notebook's `clean_features.npz` is not included. Retraining can therefore move a few predictions. The same machine with the same `NJOBS` gives the same values, and the bundle in 5.3 gives the same values on any machine. The evidence for the improvement is the 1122 vs 1129 difference on the same probabilities.
+- **Retraining check.** We retrained all 100 models from the raw traces on a 128-core Linux server (Python 3.11, `NJOBS=16`, `WF_PARALLEL=4`, under an hour) and compared every value in `reference/` (`results/compare_Q10_test_v2.csv`). S1 Open96 and S1 Binary matched exactly. The largest difference elsewhere was 0.14 pp (a few traces). S1 Closed95 Test accuracy was 70.03% (reported 70.11%) for 1129 and 68.61% (68.63%) for 1122, so the improvement holds (+1.42 pp; +1.53 pp when trained on Train+Validation).
+
+### 5.6 Troubleshooting
+
+| Problem | Cause and fix |
+|---|---|
+| `setup_env.sh` says Python 3.9–3.12 is needed, or pip fails while building numpy | Your Python is 3.13 or later. Follow 5.2 Step 2, delete the old environment with `rm -rf .venv`, and run Step 4 again with `"$(uv python find 3.11)"`. |
+| `No module named 'numpy'` (or another package) | The environment was not created completely. Run `rm -rf .venv` and 5.2 Step 4 again. |
+| macOS: `Library not loaded: libomp.dylib` | Run `brew install libomp` (5.2 Step 3). |
+| `입력 데이터가 없습니다` (input data not found) | The data files are not in `WF_DATA`. Check 5.4 Step 1 and the `WF_DATA` line in `server/env.sh`. |
+| `확률 파일은 NJOBS=…로 학습됐습니다` (trained with a different NJOBS) | You changed `NJOBS` in the middle of a run. Set it back, or start over with `bash run.sh --fresh`. |
+| `results/에 번들과 다른 확률 파일` (results/ already has different probability files) | You trained before and are now unpacking a bundle. Run `bash run.sh --fresh --bundle probabilities_bundle.zip`. |
+| `해시 불일치` (hash mismatch) | The bundle download is incomplete or damaged. Download it again and check 5.3 Step 2. |
+| `ps` shows 2 or more `reproduce.py` | The run was started twice. Stop all of them with `pkill -u $USER -f reproduce.py`, wait until `ps -eo args \| grep -c "[r]eproduce.py"` prints 0, then start once with `bash run.sh --fresh`. |
+| A job fails (`실패`, failed) | The run stops and prints the end of the failed job's log (in `results/logs/jobs_<time>/`). After fixing the cause, run `bash run.sh` again; finished jobs are skipped. |
+| `tail: unexpected argument '-3'` | Some Linux systems need `tail -n 3` instead of `tail -3`. |
+
+Korean words in the output: `완료` = finished, `실패` = failed, `경과` = elapsed, `분` = minutes, `중단됨` = stopped.
 
 ## 6. Repository layout
 
@@ -127,7 +280,7 @@ main_project/
 │   ├── q12_curves.py                      ROC and PR curves
 │   └── make_figures.py                    report figures drawn from the reported numbers (curves from a run are in results/curves/)
 ├── docs/                    analysis notes (Korean), 1122 reproduction check, 5 figures
-├── server/                  environment setup, path example, Slurm job script
+├── server/                  setup_env.sh (Python environment), env.sh.example (paths and threads), slurm_job.sh
 └── results/                 retraining outputs and logs (created by a run, not in the repository)
 ```
 

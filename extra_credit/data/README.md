@@ -1,6 +1,6 @@
 # Input data (not in the repository)
 
-Create `experiment_expansion_v3/inputs/` and place both archives there. Keep them compressed; the code reads the `.cell` files directly from the ZIP files.
+Both archives come from the course's Google Drive folder `extra credit` (README 5.3 explains how to download and check them). Create `experiment_expansion_v3/inputs/` and place both archives there. Keep them compressed; the code reads the `.cell` files directly from the ZIP files.
 
 | File | Required | Contents |
 |---|---|---|
