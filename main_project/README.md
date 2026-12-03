@@ -192,7 +192,7 @@ Keep `NJOBS × WF_PARALLEL` at or below your number of CPU cores (`nproc` on Lin
 bash run.sh --dry-run
 ```
 
-It should end with `ALL DONE` and list 100 training jobs. If it stops with "입력 데이터가 없습니다" (input data not found), Step 1 or `WF_DATA` is wrong.
+It should end with `ALL DONE` and list 100 training jobs. If it stops with "raw trace가 없습니다" (raw traces not found) or "입력 데이터가 없습니다" (input data not found), Step 1 or `WF_DATA` is wrong.
 
 **Step 4. Start the run inside tmux.** The run takes from under an hour to several hours. On a remote server, run it inside `tmux` so that it keeps going if your connection drops. Start it **once**: two runs at the same time compete for the same files.
 
@@ -249,7 +249,8 @@ bash run.sh --stage bundle      # writes results/probabilities_bundle.zip
 | `setup_env.sh` says Python 3.9–3.12 is needed, or pip fails while building numpy | Your Python is 3.13 or later. Follow 5.2 Step 2, delete the old environment with `rm -rf .venv`, and run Step 4 again with `"$(uv python find 3.11)"`. |
 | `No module named 'numpy'` (or another package) | The environment was not created completely. Run `rm -rf .venv` and 5.2 Step 4 again. |
 | macOS: `Library not loaded: libomp.dylib` | Run `brew install libomp` (5.2 Step 3). |
-| `입력 데이터가 없습니다` (input data not found) | The data files are not in `WF_DATA`. Check 5.4 Step 1 and the `WF_DATA` line in `server/env.sh`. |
+| `raw trace가 없습니다` (raw traces not found) | Full retraining needs the two PKL files. Check 5.4 Step 1 and, if you set it, the `WF_DATA` line in `server/env.sh`. For path A you do not need them: use `bash run.sh --bundle …`. |
+| `입력 데이터가 없습니다` (input data not found) | One of the three files in `data/` is missing. Restore them with `git checkout -- data/`. |
 | `확률 파일은 NJOBS=…로 학습됐습니다` (trained with a different NJOBS) | You changed `NJOBS` in the middle of a run. Set it back, or start over with `bash run.sh --fresh`. |
 | `results/에 번들과 다른 확률 파일` (results/ already has different probability files) | You trained before and are now unpacking a bundle. Run `bash run.sh --fresh --bundle probabilities_bundle.zip`. |
 | `해시 불일치` (hash mismatch) | The bundle download is incomplete or damaged. Download it again and check 5.3 Step 2. |
