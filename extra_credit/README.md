@@ -150,16 +150,16 @@ extra_credit/experiment_expansion_v3/inputs/
 └── unmon.zip
 ```
 
-**Step 3. Check the files.** The code refuses to run if they differ from the originals, so check now:
+**Step 3. Check the files.** Do this after the download or copy has completely finished (for example, after `scp` to a server reaches 100%). A partly copied file has the wrong hash, and the code refuses to run with `Input SHA-256 differs`. Each file should be the size shown below:
 
 ```bash
 shasum -a 256 experiment_expansion_v3/inputs/*.zip      # Linux: sha256sum experiment_expansion_v3/inputs/*.zip
 ```
 
-| File | SHA-256 |
-|---|---|
-| `mon.zip` | `4580b4f5e1ff3bcbe03e1e6089e786b4631e7e7445417596cb5f7465c72a0338` |
-| `unmon.zip` | `89946614f9c1662a5a9ce3adbb8c73be331550e272e58cf0be6e3c5aa3865171` |
+| File | Size (bytes) | SHA-256 |
+|---|---|---|
+| `mon.zip` | 344,821,128 | `4580b4f5e1ff3bcbe03e1e6089e786b4631e7e7445417596cb5f7465c72a0338` |
+| `unmon.zip` | 366,421,407 | `89946614f9c1662a5a9ce3adbb8c73be331550e272e58cf0be6e3c5aa3865171` |
 
 The split (`reference/partition_xl.csv`) is already in the repository.
 
@@ -190,6 +190,21 @@ ps -eo args | grep -c "[r]eproduce.py"      # 1 = running, 0 = finished or stopp
 tail -n 5 run_all.log
 ```
 
+During `train`, each model prints one line when it starts, `starting <model>`, and nothing when it ends; the next `starting` line means the previous model finished. A model can train for a long time without new output. Its own progress log is `attempt_01.log` in its run folder:
+
+| Model (`starting …`) | Progress log |
+|---|---|
+| `XL-final-binary` (Binary LightGBM) | `experiment_improvement/runs/XL-final-binary/attempt_*.log` |
+| `XL-normalized-final`, `XL-proportional-final` (site LightGBM) | `experiment_length_adaptive/runs/<model>/attempt_*.log` |
+| `XL-timing_drop0-final` (1D CNN; one line per epoch) | `experiment_sequence/runs/<model>/attempt_*.log` |
+
+```bash
+ls -d experiment_*/runs/XL-*                      # models started so far
+tail -n 3 experiment_length_adaptive/runs/XL-proportional-final/attempt_*.log
+```
+
+A finished model has a `fit.json` in its folder with its training time (`"seconds"`).
+
 **Step 3. Check the result.** The run is finished when `run_all.log` ends with the `verify` lines and the line `XL Open cutoff @ 3% Validation FPR: …`. Each `verify` line shows the new value, the reference value and the difference in percentage points, for example:
 
 ```
@@ -202,7 +217,7 @@ The same comparison is saved in `experiment_sequence/runs/XL/reproduction_check.
 
 ```bash
 sh run.sh verify                      # recheck the saved predictions and print the comparison
-sh run.sh verify --max-delta-pp 0.5   # also fail if any Test metric differs from the reference by more than 0.5 pp
+sh run.sh verify --max-delta-pp 1     # also fail if any Test metric differs from the reference by more than 1 pp
 ```
 
 **Stopping and resuming.** If the run stops for any reason, run `sh run.sh all` again from the same folder. Finished stages are skipped after their saved files are checked against their hashes. You can also run one stage at a time: `sh run.sh prepare`, `sh run.sh train`, `sh run.sh evaluate`, `sh run.sh verify`.
@@ -210,7 +225,8 @@ sh run.sh verify --max-delta-pp 0.5   # also fail if any Test metric differs fro
 ### 5.5 Reproducibility
 
 - Seeds, thread counts, model settings and the split are fixed. The XL Validation thresholds are locked before Test is scored, and Test refuses to run if the models or scoring code differ from the Validation lock.
-- The reference scores were recorded on macOS ARM64 with Python 3.13 and the versions in [`requirements-recorded.txt`](requirements-recorded.txt). An exact match (`sh run.sh verify --max-delta-pp 0`) is expected only on that platform. On another CPU or operating system, LightGBM and PyTorch can give slightly different numbers; compare with a small tolerance (`--max-delta-pp`).
+- The reference scores were recorded on macOS ARM64 with Python 3.13 and the versions in [`requirements-recorded.txt`](requirements-recorded.txt). An exact match (`sh run.sh verify --max-delta-pp 0`) is expected only on that platform. On another CPU or operating system, LightGBM and PyTorch can give slightly different numbers; compare with a small tolerance (`--max-delta-pp 1` covers the run below).
+- **Retraining check on Linux.** We reran `sh run.sh all` from the two archives on a 128-core Linux server (Python 3.13, `requirements-recorded.txt` with the CPU build of PyTorch). Binary matched the reference exactly. The site tasks, which include the 1D CNN, moved slightly: Closed95 accuracy 21.66% (reference 21.92%, −0.25 pp), Open96 site identification rate 11.56% (12.16%, −0.60 pp) at an observed FPR of 3.04% (2.89%), and site F1 18.98% (19.82%, −0.84 pp, the largest difference). The gains over the baselines in section 1 remain (+8.31 pp for Closed95, +7.21 pp for Open96, +9.28 pp for Binary).
 
 ### 5.6 Google Colab
 
@@ -235,7 +251,7 @@ Colab's Python version usually differs from 3.13, so this uses `requirements.txt
 | Problem | Cause and fix |
 |---|---|
 | `Place mon.zip in experiment_expansion_v3/inputs/` | The archive is missing or in the wrong folder. See 5.3 Step 2. |
-| `Input SHA-256 differs: mon.zip` | The file is incomplete, unzipped and re-zipped, or from another dataset size. Download it again and check 5.3 Step 3. |
+| `Input SHA-256 differs: mon.zip` (or `unmon.zip`) | The file is incomplete (still downloading or copying, or the transfer stopped), was unzipped and re-zipped, or is from another dataset size. Compare its size with 5.3 Step 3 (`ls -l experiment_expansion_v3/inputs/`); if it is smaller, wait for the copy to finish or copy it again. Nothing is written before this check, so just run `sh run.sh all` again. |
 | `BlockingIOError` or `Resource temporarily unavailable` at the start | Another run is already going in this folder. Check with `ps -eo args \| grep "[r]eproduce.py"`. |
 | pip cannot install `requirements-recorded.txt` | Your Python is not 3.13. Use Python 3.13 (5.2 Step 1), or install `requirements.txt` instead. |
 | Linux: pip downloads several GB of `nvidia-*` packages | You skipped 5.2 Step 3. Run `rm -rf .venv` and start 5.2 again from Step 2. |
