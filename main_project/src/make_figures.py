@@ -148,8 +148,10 @@ def fig4_binary_views():
     fig, ax = plt.subplots(figsize=(7.2, 4.2))
     ax.scatter([auc[v] for v in head], [med[v] for v in head], s=60, color=BLUE, edgecolor='white', lw=1.5, label='Full, no-size, first-N views', zorder=3)
     ax.scatter([auc[v] for v in tail], [med[v] for v in tail], s=60, color=ORANGE, marker='s', edgecolor='white', lw=1.5, label='Last-N and middle views', zorder=3)
-    for v in V:
+    for v in tail:
         ax.annotate(NAMES[v], (auc[v], med[v]), textcoords='offset points', xytext=(7, -3), fontsize=7.5, color=INK2)
+    hx, hy = min(auc[v] for v in head), max(med[v] for v in head)   # these five sit close together: one label for the group
+    ax.annotate(', '.join(NAMES[v] for v in head), (hx, hy), textcoords='offset points', xytext=(-4, 8), ha='right', fontsize=7.5, color=INK2)
     ax.axhline(0.5, color=AXIS, lw=1, ls='--'); ax.text(ax.get_xlim()[0], 0.505, ' threshold 0.5', fontsize=8, color=INK2, va='bottom')
     ax.axhline(prior, color=AXIS, lw=1, ls=':'); ax.text(ax.get_xlim()[0], prior + 0.005, f' share of monitored traces in the data {prior:.3f}', fontsize=8, color=INK2, va='bottom')
     ax.set_xlabel('AUC of the view alone (S1 Binary, Validation)'); ax.set_ylabel('Median score of unmonitored traces')
@@ -203,10 +205,15 @@ def fig6_tuning():
         for i, v in enumerate(V):
             ys = [np.mean([100 * float((data[f][g][0][i].argmax(1) == data[f][g][1]).mean()) for f in folds]) for g in GRID]
             ax.plot(GRID, ys, color=LIGHT, lw=1.2, marker='o', ms=3, zorder=2, label='Single views' if i == 0 else None)
+        ends = {}
         for name, fn, col in (('Arithmetic mean (1122)', arith, GRAY), ('Geometric mean (1129)', geo, BLUE)):
             ys = [np.mean([acc(f, g, fn) for f in folds]) for g in GRID]
             ax.plot(GRID, ys, color=col, lw=2, marker='o', ms=8, mec='white', mew=2, zorder=3, label=name)
-            ax.annotate(f'{ys[-1]:.2f}', (GRID[-1], ys[-1]), textcoords='offset points', xytext=(8, -3), fontsize=8.5, color=INK)
+            ends[name] = ys[-1]
+        (lo_n, lo), (hi_n, hi) = sorted(ends.items(), key=lambda kv: kv[1])
+        close = hi - lo < 1.5   # keep the two end labels from overlapping
+        ax.annotate(f'{hi:.2f}', (GRID[-1], hi), textcoords='offset points', xytext=(8, 4 if close else -3), fontsize=8.5, color=INK)
+        ax.annotate(f'{lo:.2f}', (GRID[-1], lo), textcoords='offset points', xytext=(8, -10 if close else -3), fontsize=8.5, color=INK2)
         ax.set_xticks(GRID); ax.set_xlim(150, 720); ax.set_xlabel('Boosting rounds (trees per class)')
         ax.set_title(title, loc='left', fontsize=10.5)
     axes[0].set_ylabel('S1 Closed95 accuracy (%)')
