@@ -1,7 +1,8 @@
-# 데이터·자료 파일은 레포에 올리지 않는다 (코드와 README만)
+# 데이터·자료 파일은 레포에 올리지 않는다. 예외: main_project/data/의 팀 파생 데이터 3개 (main_project/.gitignore)
 *.zip
 *.pdf
 *.pkl
 *.npz
 .DS_Store
 __pycache__/
+!main_project/data/feature_matrix.npz

@@ -3,6 +3,10 @@ cache/
 results/
 data/*
 !data/README.md
+# 팀이 만든 파생 데이터는 재현에 필요하므로 포함 (원본 trace PKL은 제외)
+!data/feature_matrix.npz
+!data/trace_metadata.csv
+!data/split_manifest.csv
 server/env.sh
 __pycache__/
 .DS_Store

@@ -24,6 +24,7 @@ Test results. 1122 and 1129 use the same trained models and differ only in how t
 
 ## 2. Method
 
+- **Cleaning.** Before feature extraction, every trace is cleaned to remove capture artifacts: keep packets up to 55.5 s of the original capture, drop the first 50 packets, reset the first remaining timestamp to zero, and keep packets through 50 s. All views are cut from the cleaned trace (`clean()` in `src/n01_team_features.py`).
 - **Views.** The 10 views are the full trace (full), the trace without size features (nosize), the first 300, 1,000 and 3,000 packets, the last 100, 300, 1,000 and 3,000 packets, and packets 1,000 to 3,000. Each view feeds 347 features to LightGBM with 650 rounds, learning rate 0.05, 31 leaves and `extra_trees`.
 - **Diagnosis.** In 56–74% of their wrong predictions, the views still gave one class a probability of 0.5 or more (38% for the middle-segment view). When the arithmetic mean was wrong, a single view produced 38% of the winning score on its own.
 - **Fix.** Use the geometric mean, `argmax_c mean_v log(p_v(c) + 1e-6)`. A class scores high only when several views agree on it.
@@ -34,6 +35,15 @@ Test results. 1122 and 1129 use the same trained models and differ only in how t
 ## 3. Data and splits
 
 The data are 29,000 Tor traces: 19,000 monitored traces (95 sites) and 10,000 unmonitored traces. `src/q00_split_check.py` checks the splits, and every check passes.
+
+**What is in the repository.** The raw traces from the course dataset are not included. The three files our team derived from them are included in `data/`, because the results cannot be reproduced without them:
+
+| File | Contents | In the repository |
+|---|---|---|
+| `split_manifest.csv` | Train / Validation / Test assignment for S0 and S1 (seed 20261022). No code in this repository can regenerate it | Yes |
+| `trace_metadata.csv` | trace_id, monitored or unmonitored, URL, visit index and labels for each trace | Yes |
+| `feature_matrix.npz` | 20 B3 summary features per trace, used for the split checks and the baseline | Yes |
+| `mon_standard.pkl`, `unmon_standard10.pkl` | Raw traces from the course dataset (about 1.1 GB), needed only for full retraining | No — see `data/README.md` |
 
 | Protocol | Train (monitored / unmonitored) | Validation | Test | Split unit |
 |---|---|---|---|---|
@@ -58,7 +68,7 @@ For Open96, TPR(site) is the share of monitored traces that are detected **and**
 
 ### 5.1 Setup
 
-The input data are not in the repository. `data/README.md` lists the files and where to put them. The code runs on macOS and Linux with Python 3.9–3.12 (use WSL on Windows). Python 3.11 or 3.12 lets one environment run both this project and `extra_credit/`. On macOS, LightGBM needs `brew install libomp`.
+The derived data files are in `data/`. For full retraining, also add the raw traces as described in `data/README.md`. The code runs on macOS and Linux with Python 3.9–3.12 (use WSL on Windows). Python 3.11 or 3.12 lets one environment run both this project and `extra_credit/`. On macOS, LightGBM needs `brew install libomp`.
 
 ```bash
 bash server/setup_env.sh      # pinned environment in <repo>/.venv (lightgbm 4.6.0, scikit-learn 1.6.1, numpy 2.0.2, pandas 2.3.3)
@@ -66,7 +76,7 @@ bash server/setup_env.sh      # pinned environment in <repo>/.venv (lightgbm 4.6
 
 ### 5.2 Quick evaluation (for grading, a few minutes)
 
-The probability bundle (`probabilities_bundle.zip`) holds the per-view probabilities trained on the lab server. With it, every table and curve is recomputed without training. This needs only `feature_matrix.npz`, `trace_metadata.csv` and `split_manifest.csv` (about 10 MB).
+The probability bundle (`probabilities_bundle.zip`) holds the per-view probabilities trained on the lab server. With it, every table and curve is recomputed without training. The data it needs are already in `data/`, so the repository and the bundle are all you need.
 
 ```bash
 bash run.sh --bundle probabilities_bundle.zip   # verify hashes → check splits → analyses and curves → compare with reported values
@@ -105,7 +115,7 @@ main_project/
 ├── requirements.txt         pinned versions
 ├── configs/                 frozen configurations: 1122 (arithmetic mean) and 1129 (geometric mean), written before Test
 ├── reference/               reported 1129 results (Q06–Q10, results_summary.md) used for comparison
-├── data/README.md           input data guide (the data itself is not in the repository)
+├── data/                    derived data (split, metadata, B3 features) and data/README.md; raw traces are not included
 ├── src/
 │   ├── common.py, c00*, c01, n01, n02    data loading and checks, raw trace cache, 347 features, LightGBM settings
 │   ├── p01_s1_views.py                    view features and per-view S1 Closed95 training (CV, Validation, Test)
