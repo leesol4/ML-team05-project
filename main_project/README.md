@@ -62,6 +62,8 @@ The data are 29,000 Tor traces: 19,000 monitored traces (95 sites) and 10,000 un
 | Open world (Open96, Binary) | TPR, FPR, Precision | `Q10_test_v2.csv`, `Q07_open96_hybrid.csv`, `Q09_binary_views.csv` |
 | Open world (Open96, Binary) | ROC curve and AUC, precision-recall curve and AP | `src/q12_curves.py` → `Q12_curves.csv`, `curves/*.png` |
 
+All tables and figures are computed by the code from the run's own outputs; none are typed in by hand. `src/make_figures.py` draws six figures into `results/figures/`: per-view accuracy and confident mistakes, CV accuracy of each combination rule, each CV fold and Validation, per-view Binary AUC, the Test comparison, and accuracy versus the number of boosting rounds (200, 400 and 650). Only the Test comparison uses Test; the others use CV and Validation, the data used to choose the method.
+
 For Open96, TPR(site) is the share of monitored traces that are detected **and** assigned to the correct site. The threshold is set on Validation unmonitored traffic to reach the target FPR and is then applied unchanged to Test.
 
 ## 5. Reproduce
@@ -150,7 +152,7 @@ This unpacks the bundle and checks the SHA-256 of all 100 files, checks the spli
 
 - The last line of the output is `ALL DONE`.
 - Open `results/compare_Q10_test_v2.csv`. Each row lists a metric, the reported value (`reported_1129`) and the value just computed (`retrained`). With the bundle, the `diff_pp` column should show the same values as in the retraining check in 5.5 (all within 0.14 percentage points).
-- Other outputs: the per-analysis tables `results/Q*.csv`, `results/Q03_meta_learner.json` and the ROC and PR curves in `results/curves/*.png`. A log of the run is in `results/logs/`.
+- Other outputs: the per-analysis tables `results/Q*.csv`, `results/Q03_meta_learner.json` the ROC and PR curves in `results/curves/*.png` and the six report figures in `results/figures/*.png` (section 4). A log of the run is in `results/logs/`.
 
 ### 5.4 Path B: full retraining
 
@@ -279,8 +281,8 @@ main_project/
 │   ├── q04, q06–q10                       combination rules, Open96 and Binary analyses, Test evaluation
 │   ├── q11_rules_ablation.py              view ablation, combination rules and floor values
 │   ├── q12_curves.py                      ROC and PR curves
-│   └── make_figures.py                    report figures drawn from the reported numbers (curves from a run are in results/curves/)
-├── docs/                    analysis notes (Korean), 1122 reproduction check, 5 figures
+│   └── make_figures.py                    six report figures computed from the run's outputs → results/figures/
+├── docs/                    analysis notes (Korean), 1122 reproduction check, figures from the original write-up
 ├── server/                  setup_env.sh (Python environment), env.sh.example (paths and threads), slurm_job.sh
 └── results/                 retraining outputs and logs (created by a run, not in the repository)
 ```

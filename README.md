@@ -70,7 +70,7 @@ Then follow section 5 of that folder's README. It is a complete walkthrough: Pyt
 ML-team05-project/
 ├── main_project/    multi-view LightGBM ensemble: code, frozen configs, reported results, split and derived data
 ├── extra_credit/    TrafficSliver attack: code, frozen protocol and choices, reference scores, XL split
-└── assets/          figures for this page
+└── assets/          the chart on this page and make_overview.py, which draws it from the reference results files
 ```
 
 Raw datasets are not included; each README lists the files to get from the course data and where to put them.

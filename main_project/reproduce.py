@@ -10,7 +10,7 @@
   train  : 재학습. results/P01 = S1 Closed95 관점 10개 × fold 0·1·2(CV)·9(Train→Val)·10(Train→Test)·11(Train+Val→Test 재학습)
                    results/P04 = S1 Open96, S1 Binary, S0 Closed95, S0 Open96 관점 10개씩 (Train→Val·Test)
   eval   : q03·q04~q12 실행(결합 규칙 비교, Test 표, ROC·PR 곡선) → reference/의 1129 보고값과 대조 → results/compare_*.csv
-  figures: 보고서 그림(make_figures.py)
+  figures: 보고서 그림 6개(make_figures.py). 이번 실행의 확률·분석 결과에서 계산 (CV·Validation, Test는 fig5만)
   bundle : 학습한 확률 파일(P01, P04)을 results/probabilities_bundle.zip으로 묶는다 (채점·로컬 평가용, 해시·학습 환경 기록 포함)
   all    : check → setup → train → eval → figures
 
@@ -309,12 +309,11 @@ if __name__ == '__main__':
         log(f'주의: NJOBS × parallel = {R.njobs * R.parallel} > 코어 {os.cpu_count()}개. 느려질 수 있다 (결과는 같음)')
     try:
         if a.fresh and (a.stage in ('train', 'all') or a.bundle): R.backup()
-        if a.bundle:   # 채점·로컬: 서버에서 학습한 확률 파일로 평가만
+        if a.bundle:   # 채점·로컬: 서버에서 학습한 확률 파일로 평가만 (check → eval → figures, setup·train 생략)
             R.unbundle(a.bundle)
-            if a.stage == 'all': a.stage = 'eval'
         if a.stage in ('check', 'all'): R.check()
-        if a.stage in ('setup', 'all'): R.setup()
-        if a.stage in ('train', 'all'): R.train(a.scope)
+        if a.stage in ('setup', 'all') and not a.bundle: R.setup()
+        if a.stage in ('train', 'all') and not a.bundle: R.train(a.scope)
         if a.stage in ('eval', 'all'): R.eval(a.scope)
         if a.stage in ('figures', 'all'): R.run('make_figures.py')
         if a.stage == 'bundle': R.bundle()
