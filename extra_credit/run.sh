@@ -12,4 +12,4 @@ if [ "$(uname -s)" = Darwin ] && [ -z "${DYLD_LIBRARY_PATH:-}" ]; then
     fi
 fi
 export MPLCONFIGDIR="${MPLCONFIGDIR:-$PWD/.mpl}"
-exec "$xl_python" -B -u reproduce_xl.py "$@"
+exec "$xl_python" -B -u reproduce.py "$@"

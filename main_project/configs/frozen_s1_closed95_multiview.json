@@ -1,0 +1,37 @@
+{
+  "status": "frozen_before_test",
+  "frozen_at": "2026-11-20",
+  "task": "closed95",
+  "protocol": "S1",
+  "views": [
+    "full",
+    "nosize",
+    "prefix300",
+    "prefix1000",
+    "prefix3000",
+    "sl_S1000",
+    "sl_W1000_3000",
+    "sl_S3000",
+    "sl_S300",
+    "sl_S100"
+  ],
+  "combine": "mean of class probabilities",
+  "rounds": 650,
+  "seed_index": 0,
+  "params": {
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 30,
+    "extra_trees": true
+  },
+  "selection": "URL-group 3-fold CV on Train (forward addition of views, accept if +0.3pp) then independent check on Validation",
+  "cv_acc": 0.6433,
+  "cv_acc_baseline_full": 0.5424,
+  "val_acc": 0.7137,
+  "val_acc_baseline_full": 0.6376,
+  "test_runs": {
+    "fold10": "Train -> Test (same protocol as team notebook)",
+    "fold11": "Train+Validation -> Test (H23, reported separately)"
+  },
+  "note": "No Test information used. Rounds and view set fixed here; fold11 uses the same rounds (no data left to re-select)."
+}

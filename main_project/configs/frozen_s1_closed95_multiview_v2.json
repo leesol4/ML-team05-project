@@ -1,0 +1,60 @@
+{
+ "status": "frozen_before_test (v2)",
+ "frozen_at": "2026-11-29",
+ "task": "closed95",
+ "protocol": "S1",
+ "views": [
+  "full",
+  "nosize",
+  "prefix300",
+  "prefix1000",
+  "prefix3000",
+  "sl_S1000",
+  "sl_W1000_3000",
+  "sl_S3000",
+  "sl_S300",
+  "sl_S100"
+ ],
+ "combine": "geometric mean of class probabilities (mean of log(p + 1e-6))",
+ "rounds": 650,
+ "seed_index": 0,
+ "params": {
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "min_child_samples": 30,
+  "extra_trees": true
+ },
+ "selection": "URL-group 3-fold CV on Train (forward addition of views, accept if +0.3pp) then independent check on Validation",
+ "cv_acc": 0.6541,
+ "cv_acc_baseline_full": 0.5424,
+ "val_acc": 0.7166,
+ "val_acc_baseline_full": 0.6376,
+ "test_runs": {
+  "fold10": "Train -> Test (same protocol as team notebook)",
+  "fold11": "Train+Validation -> Test (H23, reported separately)"
+ },
+ "note": "No retraining. Same 10 views, same LightGBM models and rounds as 1122. Only the probability combination rule changed. Chosen on CV + Validation before any Test evaluation of this rule.",
+ "version": "v2 (2026-11-29)",
+ "based_on": "frozen_s1_closed95_multiview.json (1122)",
+ "combine_rule": "geometric mean: argmax over classes of mean_v log(p_v + 1e-6)",
+ "open96_rule": "detection score = max site prob of arithmetic mean (unchanged, P06 thresholds from Validation target FPR); site label = geometric-mean argmax over 95 sites",
+ "binary_rule": "score = normalized geometric mean of P(mon); threshold 0.5 (Validation-tuned threshold reported as an alternative operating point only)",
+ "selection_evidence": {
+  "cv_acc_arith": 0.6433,
+  "cv_acc_geo": 0.6541,
+  "val_acc_arith": 0.7137,
+  "val_acc_geo": 0.7166
+ },
+ "pending_rule": "Replace view full by full_wang only if geo CV improves by >= 0.005 and Validation does not drop (criterion fixed before Test).",
+ "cv_acc_1122_arith": 0.6433,
+ "val_acc_1122_arith": 0.7137,
+ "test_result": {
+  "evaluated_at": "2026-11-29, once, after freezing",
+  "fold10_acc": 0.7011,
+  "fold10_macro_f1": 0.6745,
+  "fold11_acc": 0.7084,
+  "fold11_macro_f1": 0.6847,
+  "fold10_acc_1122": 0.6863,
+  "fold11_acc_1122": 0.6939
+ }
+}

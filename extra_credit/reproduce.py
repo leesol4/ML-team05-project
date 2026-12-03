@@ -148,7 +148,7 @@ def check_files(hashes):
 def evaluate():
     check_partition()
     scoring_files = (
-        "reproduce_xl.py",
+        "reproduce.py",
         "experiment_expansion_v3/src/experiment.py", "experiment_expansion_v3/src/metrics.py",
         "experiment_improvement/feature_cache.py", "experiment_improvement/model.py",
         "experiment_length_adaptive/features.py", "experiment_length_adaptive/run.py",

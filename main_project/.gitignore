@@ -1,0 +1,8 @@
+.venv/
+cache/
+results/
+data/*
+!data/README.md
+server/env.sh
+__pycache__/
+.DS_Store
