@@ -1,23 +1,24 @@
 """Compare a new run's test_results.csv with the recorded one in reference/.
 
 Usage: python compare_with_reference.py [--out DIR] [--tol PP]
-  --out  folder that holds rf_knn/ and lightgbm_mlp_catboost/ (default: main_project/results/model_candidates)
+  --out  folder that holds rf_knn/, lightgbm_mlp_catboost/ and svm_tuning/ (default: main_project/results/model_candidates)
   --tol  allowed difference in percentage points (default 0.5)
-Prints one line per (protocol, task, model) and exits with 1 if any difference exceeds --tol.
+Prints one line per result row (protocol, task and model, or protocol and role for svm_tuning) and exits with 1 if any difference exceeds --tol.
 Uses only the Python standard library.
 """
 import argparse, csv, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RUNS = ('rf_knn', 'lightgbm_mlp_catboost')
+KEYS = {'rf_knn': ('protocol', 'task', 'model'), 'lightgbm_mlp_catboost': ('protocol', 'task', 'model'),
+        'svm_tuning': ('protocol', 'role')}
 METRICS = ('test_accuracy', 'test_macro_f1', 'test_precision', 'test_recall', 'test_f1', 'test_fpr',
            'test_roc_auc', 'test_site_identification')
 
 
-def load(path):
+def load(path, cols):
     with open(path, newline='', encoding='utf-8') as f:
-        return {(r['protocol'], r['task'], r['model']): r for r in csv.DictReader(f)}
+        return {tuple(r[c] for c in cols): r for r in csv.DictReader(f)}
 
 
 def main():
@@ -26,12 +27,12 @@ def main():
     ap.add_argument('--tol', type=float, default=0.5)
     a = ap.parse_args()
     worst, missing, compared = 0.0, [], 0
-    for run in RUNS:
+    for run, cols in KEYS.items():
         new_path = Path(a.out) / run / 'test_results.csv'
         if not new_path.exists():
             missing.append(str(new_path)); continue
         compared += 1
-        ref, new = load(HERE / 'reference' / run / 'test_results.csv'), load(new_path)
+        ref, new = load(HERE / 'reference' / run / 'test_results.csv', cols), load(new_path, cols)
         print(f'== {run}')
         for key in sorted(ref):
             if key not in new:

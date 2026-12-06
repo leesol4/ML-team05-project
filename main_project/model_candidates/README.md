@@ -181,7 +181,7 @@ This compares each new `test_results.csv` with the one in `reference/` and print
 largest difference: 0.00 pp (tolerance 0.5 pp)
 ```
 
-`OK` means every Test metric is within 0.5 percentage points of the recorded value; `DIFF` means at least one is not. If you ran only one script, the other is reported as skipped. The script needs only Python, not the environment.
+`OK` means every Test metric is within 0.5 percentage points of the recorded value; `DIFF` means at least one is not. It also checks `svm_tuning/` (section 7). Scripts you did not run are reported as skipped. The script needs only Python, not the environment.
 
 What to expect:
 
@@ -207,6 +207,7 @@ The `rf_knn_colab.ipynb` notebook does not install packages itself; it uses the 
 
 | Problem | What to do |
 |---|---|
+| `pip install -r requirements.txt` fails while building NumPy (`Python dependency not found`), e.g. on Python 3.14 | The pinned versions have no prebuilt package for your Python. Install the latest versions instead (3.2 Step 3, second command) |
 | `ModuleNotFoundError` | Use `.venv/bin/python`, not `python3`, or repeat 3.2 Step 3 |
 | `AssertionError` on startup | The input data is missing or differs from the recorded data. Repeat 3.3 |
 | `AssertionError: 입력 파일 누락` ("input file missing"), or `run_rf_knn.py` fails at the very end with `FileNotFoundError: ... experiment_results.csv` | Your copy of the repository is missing `main_project/data/experiment_results.csv`. Pull the latest version and run again |
@@ -238,7 +239,8 @@ model_candidates/
 │   └── lightgbm_mlp_catboost_colab.ipynb   (with outputs)
 └── reference/                         recorded results
     ├── rf_knn/                        run of 2026-10-31 (Python 3.13.18)
-    └── lightgbm_mlp_catboost/         run of 2026-10-24 (Python 3.13.16)
+    ├── lightgbm_mlp_catboost/         run of 2026-10-24 (Python 3.13.16)
+    └── svm_tuning/                    run of 2026-12-06 (Python 3.14.4, scikit-learn 1.9.1)
 ```
 
 - Each script is the `%%writefile` cell of its notebook. Only the default input and output paths were changed (the notebooks use Colab's `/content/...`). `--data-dir` and `--out` override them. Inside `lightgbm_mlp_catboost_colab.ipynb`, the same script is still written as `run_wf_three_models.py`, its original name.
@@ -314,6 +316,19 @@ Slide 4 says that tuning the RBF-SVM over "90 configurations of transforms, C an
 
 The baseline reproduces the data team's recorded RBF-SVM row in `../data/experiment_results.csv` exactly: S1 Validation 42.63%, Test 39.45%. Because the grid differs from the original, the tuned numbers need not equal the slide's 41.29% → 44.24%. What the script can show is whether tuning gives a gain of the same size.
 
+**Result** (run of 2026-12-06 on the Linux lab server with Python 3.14.4 and scikit-learn 1.9.1, `--protocols S1 S0`; files in `reference/svm_tuning/`, all 180 Validation scores in `candidate_search.csv`):
+
+| Protocol | Configuration | Validation accuracy | Test accuracy | Test Macro-F1 |
+|---|---|---:|---:|---:|
+| S1 | baseline: standardize, `C=10`, `gamma=scale` | 42.63% | 39.45% | 36.84% |
+| S1 | selected: `log1p` + standardize, `C=30`, `gamma=scale` | 45.08% | **41.71%** (+2.26 pp) | 39.23% |
+| S0 | baseline: standardize, `C=10`, `gamma=scale` | 58.04% | 56.04% | 55.82% |
+| S0 | selected: `log1p` + standardize, `C=100`, `gamma=0.1` | 65.05% | **63.75%** (+7.71 pp) | 63.50% |
+
+- **Size of the gain.** Tuning gains 2.3 pp on S1. The slide's original tuning gained 3.0 pp (41.29% → 44.24%).
+- **Limited generalization.** The tuned S1 accuracy is still far below S0. On the same 20 B3 features it is level with LightGBM (41.58%), and far below the final multi-view LightGBM (70.11%). This supports the slide's conclusion: tuning helped, but generalization to unseen URLs remained limited.
+- **Baselines.** Both reproduce the data team's recorded values exactly.
+
 **Run.** From `main_project/model_candidates/`, with the environment from 3.2:
 
 ```bash
@@ -323,4 +338,4 @@ The baseline reproduces the data team's recorded RBF-SVM row in `../data/experim
 
 - **Parallel fits.** `--jobs` sets how many configurations are fitted in parallel, one thread each (default 8).
 - **Run time.** A 3-configuration test run on S1 took 37 s on a laptop. The full grid takes longer, mostly for large `C`.
-- **Output.** The console ends with one `Test accuracy` line each for the baseline and the selected configuration, then `DONE <output folder>`. The script writes `candidate_search.csv`, `frozen_selection.json`, `test_results.csv` and `environment_and_hashes.json` to `main_project/results/model_candidates/svm_tuning/`.
+- **Output.** The console ends with one `Test accuracy` line each for the baseline and the selected configuration, then `DONE <output folder>`. The script writes `candidate_search.csv`, `frozen_selection.json`, `test_results.csv` and `environment_and_hashes.json` to `main_project/results/model_candidates/svm_tuning/`. Then run `python3 compare_with_reference.py` (3.6) to compare them with `reference/svm_tuning/`.

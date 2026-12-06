@@ -1,0 +1,58 @@
+{
+  "S1": {
+    "selected": {
+      "transform": "log1p_standard",
+      "C": 30.0,
+      "gamma": "scale"
+    },
+    "selected_validation": {
+      "transform": "log1p_standard",
+      "C": 30.0,
+      "gamma": "scale",
+      "accuracy": 0.4507894736842105,
+      "macro_f1": 0.439453544132878,
+      "fit_seconds": 2.061597680673003
+    },
+    "baseline": {
+      "transform": "standard",
+      "C": 10.0,
+      "gamma": "scale"
+    },
+    "baseline_validation": {
+      "transform": "standard",
+      "C": 10.0,
+      "gamma": "scale",
+      "accuracy": 0.4263157894736842,
+      "macro_f1": 0.412771717545694,
+      "fit_seconds": 2.072141095995903
+    }
+  },
+  "S0": {
+    "selected": {
+      "transform": "log1p_standard",
+      "C": 100.0,
+      "gamma": 0.1
+    },
+    "selected_validation": {
+      "transform": "log1p_standard",
+      "C": 100.0,
+      "gamma": 0.1,
+      "accuracy": 0.6505263157894737,
+      "macro_f1": 0.650886534337831,
+      "fit_seconds": 3.3347530215978622
+    },
+    "baseline": {
+      "transform": "standard",
+      "C": 10.0,
+      "gamma": "scale"
+    },
+    "baseline_validation": {
+      "transform": "standard",
+      "C": 10.0,
+      "gamma": "scale",
+      "accuracy": 0.5803508771929825,
+      "macro_f1": 0.5774107847236761,
+      "fit_seconds": 3.112293628975749
+    }
+  }
+}
