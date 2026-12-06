@@ -271,7 +271,7 @@ main_project/
 ├── requirements.txt         pinned versions
 ├── configs/                 frozen configurations: 1122 (arithmetic mean) and 1129 (geometric mean), written before Test
 ├── reference/               reported 1129 results (Q06–Q10, results_summary.md) used for comparison
-├── data/                    derived data (split, metadata, B3 features) and data/README.md; raw traces are not included
+├── data/                    derived data (split, metadata, B3 features, data team's baseline results) and data/README.md; raw traces are not included
 ├── src/
 │   ├── common.py, c00*, c01, n01, n02    data loading and checks, raw trace cache, 347 features, LightGBM settings
 │   ├── p01_s1_views.py                    view features and per-view S1 Closed95 training (CV, Validation, Test)
@@ -282,6 +282,7 @@ main_project/
 │   ├── q11_rules_ablation.py              view ablation, combination rules and floor values
 │   ├── q12_curves.py                      ROC and PR curves
 │   └── make_figures.py                    six report figures computed from the run's outputs → results/figures/
+├── model_candidates/        preliminary model comparison on B3 features (RF, k-NN, MLP, CatBoost, LightGBM); see its README
 ├── docs/                    analysis notes (Korean), 1122 reproduction check, figures from the original write-up
 ├── server/                  setup_env.sh (Python environment), env.sh.example (paths and threads), slurm_job.sh
 └── results/                 retraining outputs and logs (created by a run, not in the repository)

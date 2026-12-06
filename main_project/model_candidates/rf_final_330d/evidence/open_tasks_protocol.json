@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-11-22T02:13:32.111523+00:00",
+  "status": "PREPARED_NO_TEST_ACCESS",
+  "task": "S1 Binary and Open96; separate RF models under same team-cleaned 330D features",
+  "cleaning": "Original <=55.5s, remove original first50, rebase, relative <=50s",
+  "feature_order": "clean266 + 32D overall burst timing + 32D sign-separated duration and following gap",
+  "augmentation": "One Train-only deterministic time-scaled copy (factor U[0.9,1.1]); both monitored and unmonitored; Validation/Test original only",
+  "model": "800 trees, gini, max_features=16, min_samples_leaf=1, bootstrap; RF seed20261022 selects from unmonitored class weights 0.5,1,2 by official Validation Macro-F1 only; three fixed seeds for frozen Test. No threshold tuning.",
+  "weights": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "validation_seed": 20261022,
+  "test_seeds": [
+    20261022,
+    20261023,
+    20261024
+  ],
+  "sizes": {
+    "train": 17400,
+    "validation": 5800,
+    "test": 5800
+  },
+  "unmonitored_grouping": "Official split only; no URL_ID supplied for unmonitored data, so URL-group leakage cannot be ruled out there.",
+  "artifact": "No original fixed packet-index direction rule or feature added; indirect collection effects cannot be excluded.",
+  "limitation": "Historical Test exposure makes final Test exploratory. No claim of external-dataset generalization.",
+  "hashes": {
+    "/Users/nalin/Downloads/unmon_standard10.pkl": "e763814fe22dfa6264b5106fe1b7d43b68df694767cd09623edbe300505671ce",
+    "rf_cleaned_open96_results/cleaned_unmonitored_features.npz": "02b40f17e90476175a4e9d4e04febaae23f0280a87cc9a2716aee8eda5996ae3",
+    "rf_cleaned_burst_timing_results_fast/timing_features.npz": "c6225698eae342d7f9a156ce07633a1756411ec8b11ec1217c8f4e30bf06a46a",
+    "rf_cleaned_directional_burst_timing_results/directional_features.npz": "44f81b5cb94cadac19f0c02324ced32f7f71b47bc5be9aa2f9a7c5346f89c4c0",
+    "rf_cleaned_266_augmentation_results/augmented_train_features.npz": "d15a02b776db1154dab8f37a2678b55740882e3ee4b639e171dd289a612fd990",
+    "/Users/nalin/Downloads/Model_Team_Data/split_manifest.csv": "69a4380ffaa75197c1a211b52eaa08c80fc65f64ec0df8dd42e81dcf9b8a7891",
+    "/Users/nalin/ML Project Random Forest/rf_cleaned_330_open_tasks.py": "ae8f696b9c50889d91f649f8c9fbbaf6fc4b671ea4f73752ec23571c98c48a03"
+  },
+  "feature_cache_sha256": "3b5b6e5bbe6680145c3c07a0dd3c03e38534cf29c2795bb4bcb8ffde0bdf2767"
+}

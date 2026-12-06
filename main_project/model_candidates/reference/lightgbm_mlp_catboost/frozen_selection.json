@@ -1,0 +1,260 @@
+{
+  "status": "frozen_before_test",
+  "seed": 20261022,
+  "feature": "B3",
+  "protocols": [
+    "S0",
+    "S1"
+  ],
+  "tasks": [
+    "closed95",
+    "binary",
+    "open96"
+  ],
+  "models": [
+    "LightGBM",
+    "MLP",
+    "CatBoost"
+  ],
+  "candidate_grid": {
+    "LightGBM": [
+      {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "num_leaves": 15,
+        "min_child_samples": 20
+      },
+      {
+        "n_estimators": 140,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 30
+      },
+      {
+        "n_estimators": 180,
+        "learning_rate": 0.05,
+        "num_leaves": 15,
+        "min_child_samples": 50
+      }
+    ],
+    "MLP": [
+      {
+        "hidden_layer_sizes": [
+          64
+        ],
+        "alpha": 0.001,
+        "learning_rate_init": 0.001
+      },
+      {
+        "hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "alpha": 0.001,
+        "learning_rate_init": 0.001
+      },
+      {
+        "hidden_layer_sizes": [
+          128,
+          64
+        ],
+        "alpha": 0.01,
+        "learning_rate_init": 0.0005
+      }
+    ],
+    "CatBoost": [
+      {
+        "iterations": 200,
+        "depth": 4,
+        "learning_rate": 0.08
+      },
+      {
+        "iterations": 300,
+        "depth": 6,
+        "learning_rate": 0.05
+      },
+      {
+        "iterations": 300,
+        "depth": 8,
+        "learning_rate": 0.05
+      }
+    ]
+  },
+  "selection_rules": {
+    "closed95": "macro_f1",
+    "binary": "f1",
+    "open96": "macro_f1"
+  },
+  "input_sha256": {
+    "feature_matrix.npz": "8d60291d772d47704c85f6155da355b7b90d134e4b7804e9f215ae90d8e09459",
+    "trace_metadata.csv": "8f9f0c21855482a0b81b908346926142ef8ed914d7f9302466de0b099c1ca184",
+    "split_manifest.csv": "69a4380ffaa75197c1a211b52eaa08c80fc65f64ec0df8dd42e81dcf9b8a7891",
+    "experiment_results.csv": "8ac8abadcb5f6db5195caa83c2d7eaacb0e067d4b6d5d23fc7681f1875517da9"
+  },
+  "choices": [
+    {
+      "protocol": "S0",
+      "task": "closed95",
+      "model": "LightGBM",
+      "candidate": "LightGBM-1",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 30, \"n_estimators\": 140, \"num_leaves\": 31}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.7119255374818505
+    },
+    {
+      "protocol": "S0",
+      "task": "closed95",
+      "model": "MLP",
+      "candidate": "MLP-2",
+      "params": "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64], \"learning_rate_init\": 0.0005}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.553820141762099
+    },
+    {
+      "protocol": "S0",
+      "task": "closed95",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.6105330367352692
+    },
+    {
+      "protocol": "S0",
+      "task": "binary",
+      "model": "LightGBM",
+      "candidate": "LightGBM-1",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 30, \"n_estimators\": 140, \"num_leaves\": 31}",
+      "selection_key": "f1",
+      "selection_score": 0.8534267133566783
+    },
+    {
+      "protocol": "S0",
+      "task": "binary",
+      "model": "MLP",
+      "candidate": "MLP-2",
+      "params": "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64], \"learning_rate_init\": 0.0005}",
+      "selection_key": "f1",
+      "selection_score": 0.8616049177604254
+    },
+    {
+      "protocol": "S0",
+      "task": "binary",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "f1",
+      "selection_score": 0.8656074147633234
+    },
+    {
+      "protocol": "S0",
+      "task": "open96",
+      "model": "LightGBM",
+      "candidate": "LightGBM-2",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 50, \"n_estimators\": 180, \"num_leaves\": 15}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.6328425170471914
+    },
+    {
+      "protocol": "S0",
+      "task": "open96",
+      "model": "MLP",
+      "candidate": "MLP-2",
+      "params": "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64], \"learning_rate_init\": 0.0005}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.4755319186451675
+    },
+    {
+      "protocol": "S0",
+      "task": "open96",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.4978005256186769
+    },
+    {
+      "protocol": "S1",
+      "task": "closed95",
+      "model": "LightGBM",
+      "candidate": "LightGBM-1",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 30, \"n_estimators\": 140, \"num_leaves\": 31}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.43913016145958683
+    },
+    {
+      "protocol": "S1",
+      "task": "closed95",
+      "model": "MLP",
+      "candidate": "MLP-2",
+      "params": "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64], \"learning_rate_init\": 0.0005}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.40555562432735864
+    },
+    {
+      "protocol": "S1",
+      "task": "closed95",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.42625726769855643
+    },
+    {
+      "protocol": "S1",
+      "task": "binary",
+      "model": "LightGBM",
+      "candidate": "LightGBM-1",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 30, \"n_estimators\": 140, \"num_leaves\": 31}",
+      "selection_key": "f1",
+      "selection_score": 0.8443825910931174
+    },
+    {
+      "protocol": "S1",
+      "task": "binary",
+      "model": "MLP",
+      "candidate": "MLP-2",
+      "params": "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64], \"learning_rate_init\": 0.0005}",
+      "selection_key": "f1",
+      "selection_score": 0.8494090735798704
+    },
+    {
+      "protocol": "S1",
+      "task": "binary",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "f1",
+      "selection_score": 0.8478069624230238
+    },
+    {
+      "protocol": "S1",
+      "task": "open96",
+      "model": "LightGBM",
+      "candidate": "LightGBM-2",
+      "params": "{\"learning_rate\": 0.05, \"min_child_samples\": 50, \"n_estimators\": 180, \"num_leaves\": 15}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.4053898640347184
+    },
+    {
+      "protocol": "S1",
+      "task": "open96",
+      "model": "MLP",
+      "candidate": "MLP-1",
+      "params": "{\"alpha\": 0.001, \"hidden_layer_sizes\": [64, 32], \"learning_rate_init\": 0.001}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.35062155103232295
+    },
+    {
+      "protocol": "S1",
+      "task": "open96",
+      "model": "CatBoost",
+      "candidate": "CatBoost-2",
+      "params": "{\"depth\": 8, \"iterations\": 300, \"learning_rate\": 0.05}",
+      "selection_key": "macro_f1",
+      "selection_score": 0.3735582874313456
+    }
+  ],
+  "no_train_validation_refit": true,
+  "note": "Exploratory: earlier team Test results have been viewed."
+}

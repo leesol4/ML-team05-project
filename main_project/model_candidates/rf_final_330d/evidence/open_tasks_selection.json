@@ -1,0 +1,35 @@
+{
+  "status": "FROZEN_BEFORE_TEST",
+  "selection_metric": "Validation Macro-F1 only",
+  "selected": {
+    "binary": {
+      "task": "binary",
+      "unmonitored_weight": 0.5,
+      "seed": 20261022,
+      "seconds": 100.38595437491313,
+      "accuracy": 0.8303448275862069,
+      "macro_f1": 0.8056901411442955,
+      "monitored_f1": 0.8749046529366895,
+      "tpr": 0.9055263157894737,
+      "fpr": 0.3125,
+      "precision": 0.8462862764387604,
+      "monitored_n": 3800,
+      "unmonitored_n": 2000
+    },
+    "open96": {
+      "task": "open96",
+      "unmonitored_weight": 0.5,
+      "seed": 20261022,
+      "seconds": 148.6078164591454,
+      "accuracy": 0.6296551724137931,
+      "macro_f1": 0.535313249437512,
+      "exact_site_tpr": 0.4378947368421053,
+      "monitored_detection_tpr": 0.44973684210526316,
+      "fpr": 0.006,
+      "precision": 0.9668797210923882,
+      "monitored_n": 3800,
+      "unmonitored_n": 2000
+    }
+  },
+  "test_evaluations": 0
+}

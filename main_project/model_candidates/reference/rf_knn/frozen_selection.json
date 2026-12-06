@@ -1,0 +1,170 @@
+{
+  "status": "frozen_before_test",
+  "tasks": [
+    "closed95",
+    "binary",
+    "open96"
+  ],
+  "models": [
+    "RF",
+    "kNN"
+  ],
+  "feature": "B3",
+  "feature_names": [
+    "B3 / original 20 dimensions"
+  ],
+  "split_protocols": [
+    "S0",
+    "S1"
+  ],
+  "seed": 20261022,
+  "candidate_grid": {
+    "RF": [
+      {
+        "n_estimators": 120,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "max_depth": null
+      },
+      {
+        "n_estimators": 120,
+        "max_features": "sqrt",
+        "min_samples_leaf": 3,
+        "max_depth": null
+      },
+      {
+        "n_estimators": 120,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "max_depth": 20
+      }
+    ],
+    "kNN": [
+      {
+        "n_neighbors": 3,
+        "weights": "distance",
+        "p": 2
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "distance",
+        "p": 2
+      },
+      {
+        "n_neighbors": 15,
+        "weights": "distance",
+        "p": 2
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "uniform",
+        "p": 2
+      }
+    ]
+  },
+  "selection": {
+    "closed95": "validation_macro_f1",
+    "binary": "validation_f1",
+    "open96": "validation_macro_f1"
+  },
+  "no_refit_train_plus_validation": true,
+  "choices": [
+    {
+      "protocol": "S0",
+      "task": "closed95",
+      "model": "RF",
+      "params": "{\"max_depth\": 20, \"max_features\": \"sqrt\", \"min_samples_leaf\": 1, \"n_estimators\": 120}",
+      "candidate": 2,
+      "selection_score": 0.7327125660912213
+    },
+    {
+      "protocol": "S0",
+      "task": "closed95",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 7, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 1,
+      "selection_score": 0.5711734271161399
+    },
+    {
+      "protocol": "S0",
+      "task": "binary",
+      "model": "RF",
+      "params": "{\"max_depth\": null, \"max_features\": \"sqrt\", \"min_samples_leaf\": 1, \"n_estimators\": 120}",
+      "candidate": 0,
+      "selection_score": 0.8744416873449131
+    },
+    {
+      "protocol": "S0",
+      "task": "binary",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 15, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 2,
+      "selection_score": 0.838576421989196
+    },
+    {
+      "protocol": "S0",
+      "task": "open96",
+      "model": "RF",
+      "params": "{\"max_depth\": null, \"max_features\": \"sqrt\", \"min_samples_leaf\": 1, \"n_estimators\": 120}",
+      "candidate": 0,
+      "selection_score": 0.6305016450711154
+    },
+    {
+      "protocol": "S0",
+      "task": "open96",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 7, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 1,
+      "selection_score": 0.5089089102559506
+    },
+    {
+      "protocol": "S1",
+      "task": "closed95",
+      "model": "RF",
+      "params": "{\"max_depth\": null, \"max_features\": \"sqrt\", \"min_samples_leaf\": 1, \"n_estimators\": 120}",
+      "candidate": 0,
+      "selection_score": 0.42321616469482576
+    },
+    {
+      "protocol": "S1",
+      "task": "closed95",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 7, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 1,
+      "selection_score": 0.37972607071792097
+    },
+    {
+      "protocol": "S1",
+      "task": "binary",
+      "model": "RF",
+      "params": "{\"max_depth\": null, \"max_features\": \"sqrt\", \"min_samples_leaf\": 3, \"n_estimators\": 120}",
+      "candidate": 1,
+      "selection_score": 0.841152473227945
+    },
+    {
+      "protocol": "S1",
+      "task": "binary",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 15, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 2,
+      "selection_score": 0.8215339233038348
+    },
+    {
+      "protocol": "S1",
+      "task": "open96",
+      "model": "RF",
+      "params": "{\"max_depth\": null, \"max_features\": \"sqrt\", \"min_samples_leaf\": 1, \"n_estimators\": 120}",
+      "candidate": 0,
+      "selection_score": 0.40352131336414604
+    },
+    {
+      "protocol": "S1",
+      "task": "open96",
+      "model": "kNN",
+      "params": "{\"n_neighbors\": 7, \"p\": 2, \"weights\": \"distance\"}",
+      "candidate": 1,
+      "selection_score": 0.3458742711469934
+    }
+  ],
+  "notes": "Original team test results already known; test comparison is exploratory, not a fresh independent confirmatory estimate."
+}

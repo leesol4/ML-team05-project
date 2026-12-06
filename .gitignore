@@ -6,3 +6,5 @@
 .DS_Store
 __pycache__/
 !main_project/data/feature_matrix.npz
+# RF 330D 재채점에 필요한 피처 배열 (원본 추출 코드가 레포에 없어 이 파일 없이는 재현 불가, 약 29MB)
+!main_project/model_candidates/rf_final_330d/*.npz

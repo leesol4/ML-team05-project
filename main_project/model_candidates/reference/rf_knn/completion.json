@@ -1,0 +1,14 @@
+{
+  "status": "completed",
+  "models": [
+    "RF",
+    "kNN"
+  ],
+  "tasks": [
+    "closed95",
+    "binary",
+    "open96"
+  ],
+  "num_selected": 12,
+  "num_test_evaluated": 12
+}

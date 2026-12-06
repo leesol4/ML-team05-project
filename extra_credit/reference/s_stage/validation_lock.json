@@ -1,0 +1,63 @@
+{
+  "identity": {
+    "selection_sha256": "3c6aaa9c062f0cbfc7deeede0ce049bd90ea69f807bd692ef07c12e50d0f6b7f",
+    "authorization": null,
+    "settings": {
+      "closed": {
+        "network": "timing_drop0",
+        "channels": 2,
+        "drop": 0,
+        "blend": true,
+        "epochs": 15,
+        "complementary_folds": 3
+      },
+      "open": {
+        "network": "timing_drop0",
+        "channels": 2,
+        "drop": 0,
+        "blend": true,
+        "epochs": 15,
+        "complementary_folds": 3
+      }
+    },
+    "fits": {
+      "timing_drop0": "7dfecd54c6e96175cf309b9ec137cc35180e2e6fc7bb425810316a1e056ebe9c"
+    },
+    "partition_sha256": "bd687ca358c9ab23c2dd4137c96a5784a0edd3f4d9ab34d992b234a95dade252",
+    "code_sha256": "f175a75a8177e32d373f58787a4379524a2a48d37ae41bbee11f8329de5f559c",
+    "binary_sha256": "590c53eb26773b15781ff8fb691d4343d88bbe1292e0948afff270c19d99d35d"
+  },
+  "cutoffs": {
+    "val_fpr_01pct": 0.31111398339271545,
+    "val_fpr_02pct": 0.27524399757385254,
+    "val_fpr_03pct": 0.24986986815929413,
+    "val_fpr_05pct": 0.21878190338611603
+  },
+  "validation_hashes": {
+    "closed": {
+      "validation_predictions.csv": "af9797f80e2661b3408731a86196dc28bd060c9ffd403cb944b6a67aa77214a1",
+      "validation_probabilities.npz": "347185c36458d960c7b73b1836d507c62660b4a21b0024c9a6a07462e8090244",
+      "validation_metrics.json": "880df519a5f0596671f916b3ffd150c85323028a961b648eb31298b1c89a2fc1"
+    },
+    "open": {
+      "validation_predictions.csv": "f8f56e6b9184ef2367eae4656c8f29924c8b05a272e61436f7209b6fe17a391b",
+      "validation_probabilities.npz": "6e1816c8a1940649f6bd894aa1b37e687cfcf1ac48fc64cb3bd8205f0f1becff",
+      "validation_metrics.json": "b6790ed54edf2c7ad9c31b89bc09a353ff43bf0f46227ff8b3b7b98c91529d05"
+    }
+  },
+  "previous_test_hashes": {
+    "closed": {
+      "test_predictions.csv": "2a669701ec354342c94db23896bb01019eee10ac68794d8ccc62277f72efab01",
+      "test_probabilities.npz": "c9f15a14c97bd4dd9e8c99d9138c0421f3c02df7924c6fb90c564814dd032f00",
+      "test_metrics.json": "98471d47be1e2adf3ec6738ad80bb9745652475b0b2a168636be282f1203fc47"
+    },
+    "open": {
+      "test_predictions.csv": "094ffdbe00c8e2e1d56c5886936bf269655f814dbcc05940fe673a7b5e90e3dc",
+      "test_probabilities.npz": "baef5dce51c8fc168a2f57009127b782eeced9456b920d1862fd72c2ce9da617",
+      "test_metrics.json": "2d6f1bbc6bb56b1109ea7d816faf839ccf48a6aa08deed186ba5908e6f62618d"
+    }
+  },
+  "locked_at": "2026-11-29T12:22:37+09:00",
+  "seconds": 1.8324882080196403,
+  "peak_rss_mib": 364.453125
+}

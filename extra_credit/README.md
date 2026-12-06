@@ -265,7 +265,8 @@ extra_credit/
 ├── README.md                    this document
 ├── run.sh, reproduce.py         entry point and stage driver (prepare, train, evaluate, verify)
 ├── requirements.txt             dependencies (requirements-recorded.txt: versions used in the original run)
-├── reference/                   input hashes, reference Test scores (expected.json) and the frozen XL split (partition_xl.csv)
+├── reference/                   input hashes, reference Test scores (expected.json) and the frozen XL split (partition_xl.csv);
+│                                s_stage/: recorded S-stage CV and Test results (slides 13–14); xl_baseline_comparison.json
 ├── data/README.md               input data guide (the data itself is not in the repository)
 ├── experiment_expansion_v3/     reading the archives, base features (B3, Round2), metrics, LightGBM settings (configs/)
 ├── experiment_improvement/      short-window features and Binary LightGBM; protocol and locked feature sets

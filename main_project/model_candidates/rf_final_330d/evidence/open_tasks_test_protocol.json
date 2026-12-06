@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-11-22T02:26:06.799759+00:00",
+  "status": "FROZEN_VALIDATION_SELECTED_HISTORICALLY_EXPOSED_TEST",
+  "selection": {
+    "status": "FROZEN_BEFORE_TEST",
+    "selection_metric": "Validation Macro-F1 only",
+    "selected": {
+      "binary": {
+        "task": "binary",
+        "unmonitored_weight": 0.5,
+        "seed": 20261022,
+        "seconds": 100.38595437491313,
+        "accuracy": 0.8303448275862069,
+        "macro_f1": 0.8056901411442955,
+        "monitored_f1": 0.8749046529366895,
+        "tpr": 0.9055263157894737,
+        "fpr": 0.3125,
+        "precision": 0.8462862764387604,
+        "monitored_n": 3800,
+        "unmonitored_n": 2000
+      },
+      "open96": {
+        "task": "open96",
+        "unmonitored_weight": 0.5,
+        "seed": 20261022,
+        "seconds": 148.6078164591454,
+        "accuracy": 0.6296551724137931,
+        "macro_f1": 0.535313249437512,
+        "exact_site_tpr": 0.4378947368421053,
+        "monitored_detection_tpr": 0.44973684210526316,
+        "fpr": 0.006,
+        "precision": 0.9668797210923882,
+        "monitored_n": 3800,
+        "unmonitored_n": 2000
+      }
+    },
+    "test_evaluations": 0
+  },
+  "fit_rows": 17400,
+  "fit_rows_after_train_only_augmentation": 34800,
+  "test_rows": 5800,
+  "test_evaluations_planned": 1,
+  "decision_rule": "RF predict/argmax, no post-hoc threshold",
+  "hashes": {
+    "rf_cleaned_330_all_tasks_results/selection.json": "0f6878cec455a470bc21acd21cce931a849d767a0aa637479a4c860e8c3dfc8b",
+    "rf_cleaned_330_all_tasks_results/train_validation_features.npz": "3b5b6e5bbe6680145c3c07a0dd3c03e38534cf29c2795bb4bcb8ffde0bdf2767",
+    "rf_cleaned_final_test_results/cleaned_test_features.npz": "a5af8ddaea100a98badeb2271ff65692f9986e5f979bb994bccd2a55e1ee7055",
+    "rf_cleaned_burst_timing_frozen_test_results/test_timing_features.npz": "a386ee61e30608f79eeb545175e25c91545e629fc37a3e715f29ac747a75b04a",
+    "rf_cleaned_directional_burst_frozen_test_results/test_directional_features.npz": "ba43b3220b971cc799b851ec1ff44135f443e78e46512dce1046385ba5377565",
+    "/Users/nalin/Downloads/unmon_standard10.pkl": "e763814fe22dfa6264b5106fe1b7d43b68df694767cd09623edbe300505671ce",
+    "/Users/nalin/Downloads/Model_Team_Data/split_manifest.csv": "69a4380ffaa75197c1a211b52eaa08c80fc65f64ec0df8dd42e81dcf9b8a7891",
+    "/Users/nalin/ML Project Random Forest/rf_cleaned_330_open_tasks_frozen_test.py": "47501f0ae4a97734322560e7ff4a500e1eb4a71ec1de09df41198f23b9a7622f"
+  },
+  "limitations": "Test historically exposed; metrics exploratory. No unmonitored URL_ID exists for group-leakage verification.",
+  "post_run_reporting_fix": "After all predictions were saved, only JSON aggregation was changed to omit non-applicable NaN fields; no model was refit or Test prediction changed.",
+  "reporting_fixed_script_sha256": "2ba65d7bfa87083dc87d5aa16ef703c4bf30b5b3d9a10ccc889c83de834e4c6c"
+}

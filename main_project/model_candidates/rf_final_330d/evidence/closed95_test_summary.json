@@ -1,0 +1,12 @@
+{
+  "mean": {
+    "baseline_accuracy": 0.5940350877192982,
+    "candidate_accuracy": 0.6047368421052631,
+    "delta_accuracy": 0.010701754385964879,
+    "baseline_macro_f1": 0.5682623813120996,
+    "candidate_macro_f1": 0.5784184804841962,
+    "delta_macro_f1": 0.010156099172096625
+  },
+  "test_evaluations": 1,
+  "interpretation": "Exploratory; Test previously exposed; selection frozen by CV and Validation."
+}

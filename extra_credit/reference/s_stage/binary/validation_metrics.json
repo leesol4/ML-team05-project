@@ -1,0 +1,32 @@
+{
+  "fixed_0.5": {
+    "n": 10000,
+    "accuracy": 0.6721,
+    "macro_f1": 0.6720232239164866,
+    "monitored_f1": 0.6670051792424089,
+    "tpr": 0.6568,
+    "fpr": 0.3126,
+    "monitored_precision": 0.6775324943263874,
+    "tp": 3284,
+    "fn": 1716,
+    "fp": 1563,
+    "tn": 3437,
+    "class_support": [
+      5000,
+      5000
+    ],
+    "confusion_matrix": [
+      [
+        3437,
+        1563
+      ],
+      [
+        1716,
+        3284
+      ]
+    ],
+    "roc_auc": 0.7530413199999999,
+    "average_precision": 0.7629776763270523,
+    "descriptive_roc_tpr_at_fpr_1pct": 0.1696
+  }
+}

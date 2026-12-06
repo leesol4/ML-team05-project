@@ -7,6 +7,9 @@ data/*
 !data/feature_matrix.npz
 !data/trace_metadata.csv
 !data/split_manifest.csv
+# 데이터팀 기준 모델 결과 (model_candidates/ 스크립트의 입력, 4장 SVM 수치의 출처)
+!data/experiment_results.csv
 server/env.sh
+model_candidates/*.log
 __pycache__/
 .DS_Store

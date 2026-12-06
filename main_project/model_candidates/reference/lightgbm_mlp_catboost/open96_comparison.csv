@@ -1,0 +1,9 @@
+source,protocol,task,model,feature,params,test_accuracy,test_macro_f1,test_recall,test_precision,test_f1,test_tpr,test_fpr,test_ap,test_roc_auc,test_detection_tpr,test_site_identification
+Feature Team,S0,open96,SVM,B3,"{""C"": 10.0, ""gamma"": ""scale""}",0.5413793103448276,0.3937431798570475,,,,,0.0713333333333333,,,0.4978947368421053,0.3375438596491228
+Feature Team,S1,open96,SVM,B3,"{""C"": 10.0, ""gamma"": ""scale""}",0.4872413793103448,0.2916105237930981,,,,,0.091,,,0.5007894736842106,0.2652631578947368
+Current Run,S0,open96,LightGBM,B3,"{""learning_rate"": 0.05, ""min_child_samples"": 50, ""n_estimators"": 180, ""num_leaves"": 15}",0.6751724137931034,0.6187212419554675,,,,,0.09533333333333334,,,0.7080701754385965,0.5543859649122806
+Current Run,S0,open96,MLP,B3,"{""alpha"": 0.01, ""hidden_layer_sizes"": [128, 64], ""learning_rate_init"": 0.0005}",0.5786206896551724,0.4764695252481268,,,,,0.174,,,0.7214035087719298,0.44842105263157894
+Current Run,S0,open96,CatBoost,B3,"{""depth"": 8, ""iterations"": 300, ""learning_rate"": 0.05}",0.5880459770114943,0.4756694956174336,,,,,0.07466666666666667,,,0.6035087719298246,0.4105263157894737
+Current Run,S1,open96,LightGBM,B3,"{""learning_rate"": 0.05, ""min_child_samples"": 50, ""n_estimators"": 180, ""num_leaves"": 15}",0.5172413793103449,0.3556392319657906,,,,,0.095,,,0.5276315789473685,0.3131578947368421
+Current Run,S1,open96,MLP,B3,"{""alpha"": 0.001, ""hidden_layer_sizes"": [64, 32], ""learning_rate_init"": 0.001}",0.46448275862068966,0.29838843367963763,,,,,0.206,,,0.6684210526315789,0.2910526315789474
+Current Run,S1,open96,CatBoost,B3,"{""depth"": 8, ""iterations"": 300, ""learning_rate"": 0.05}",0.5137931034482759,0.3303609176115576,,,,,0.0745,,,0.5289473684210526,0.29710526315789476

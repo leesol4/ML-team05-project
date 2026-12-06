@@ -14,6 +14,8 @@ These three files were derived by our team from the course dataset. They are sma
 
 These are enough for the quick evaluation (`run.sh --bundle`, README 5.3) and for the split checks.
 
+A fourth file, `experiment_results.csv` (16 KB), holds the data team's baseline results on B3 features (LR, decision tree, SVM; S0 and S1). It is only used by the model comparison in `model_candidates/`.
+
 ## Not included: add for full retraining
 
 The raw traces come from the course dataset (Google Drive folder `Machine Learning Dataset`) and are not redistributed here. Full retraining (README 5.4) needs these two files in this folder:

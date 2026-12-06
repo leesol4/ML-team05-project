@@ -1,0 +1,27 @@
+{
+  "selected": "sign_duration_gap32",
+  "screen_baseline": {
+    "accuracy": 0.5450877192982456,
+    "macro_f1": 0.5292429923343386
+  },
+  "screen_best": {
+    "name": "sign_duration_gap32",
+    "repeat": 0,
+    "accuracy": 0.5547368421052632,
+    "macro_f1": 0.5402908177560019
+  },
+  "test_evaluations": 0,
+  "repeat_gains": {
+    "0": 0.011047825421663271,
+    "1": 0.005450184053000573,
+    "2": 0.0062226048788339705,
+    "3": 0.011791115498279936
+  },
+  "repeat_wins": 4,
+  "mean_cv_gain": 0.008627932462944438,
+  "validation_mean": {
+    "selected_298d": 0.5929996953536807,
+    "sign_duration_gap32": 0.6049525648119856
+  },
+  "reason": "Passed CV and Validation gates"
+}
